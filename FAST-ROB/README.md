@@ -18,7 +18,7 @@ Modular Roblox client UI and client-side features. Designed for controlled/priva
 - Crosshair, watermark, dollar HUD, theme accents, UI scaling and unload.
 
 ## Repository structure
-\`\`\`text
+```text
 MELOW1N/
 └── FAST-ROB/
     ├── Main.lua
@@ -44,14 +44,14 @@ MELOW1N/
     │   └── World.lua
     └── UI/
         └── Window.lua
-\`\`\`
+```
 
 ## Legacy archive
-\`Legacy/fast_rob_hvh.lua\` is the previous standalone monolithic client. It is retained for reference and is not loaded by \`Main.lua\`.
+`Legacy/fast_rob_hvh.lua` is the previous standalone monolithic client. It is retained for reference and is not loaded by `Main.lua`.
 
 ## Launch
-\`\`\`lua
+```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB/Main.lua"))()
-\`\`\`
+```
 
-Menu key: \`RIGHT SHIFT\`. Aim activation key defaults to \`RMB\` (hold right mouse button). Change it using the Aim key control in COMBAT.
+Menu key: `RIGHT SHIFT`. Aim activation key defaults to `RMB` (hold right mouse button). Change it using the Aim key control in COMBAT.
