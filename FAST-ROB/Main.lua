@@ -15,7 +15,7 @@ if not player then error("FAST ROB: LocalPlayer unavailable") end
 if type(loadstring) ~= "function" then error("FAST ROB: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.2.3"
+local REVISION = "1.2.4"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
@@ -89,6 +89,7 @@ end
 local features = {
     "Features/AimAssist.lua",
     "Features/PlayerESP.lua",
+    "Features/MoneyHUD.lua",
 }
 for _, path in ipairs(features) do
     local ok, start = pcall(loadModule, path)
