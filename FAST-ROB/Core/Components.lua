@@ -272,7 +272,7 @@ function Components.new(api)
                 Position = UDim2.new(1, -2, 0.5, 0),
                 Size = UDim2.fromOffset(112, 24),
                 BackgroundColor3 = Theme.Panel2,
-                Text = "[ " .. Config[key].Name .. " ]",
+                Text = "[ " .. (Config[key] == Enum.UserInputType.MouseButton2 and "RMB" or Config[key].Name) .. " ]",
                 Font = Enum.Font.Code,
                 TextSize = 9,
                 TextColor3 = Theme.Accent,
@@ -280,7 +280,8 @@ function Components.new(api)
             U.Corner(button, 5)
             U.Stroke(button, Theme.Border, 0.2, 1)
             local function refresh()
-                button.Text = api.CaptureKeyFor == key and "[ PRESS KEY ]" or "[ " .. Config[key].Name .. " ]"
+                local displayName = Config[key] == Enum.UserInputType.MouseButton2 and "RMB" or Config[key].Name
+                button.Text = api.CaptureKeyFor == key and "[ PRESS KEY ]" or "[ " .. displayName .. " ]"
                 button.TextColor3 = Theme.Accent
             end
             button.Activated:Connect(function()
