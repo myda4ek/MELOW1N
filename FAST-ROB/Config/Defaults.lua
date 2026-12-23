@@ -36,8 +36,6 @@ return {
     RemoveFog = false,
     CustomFOV = false,
     CameraFOV = 90,
-    ThirdPersonZoom = false,
-    ThirdPersonDistance = 12,
     CustomSpeed = false,
     WalkSpeed = 32,
     CustomJump = false,
