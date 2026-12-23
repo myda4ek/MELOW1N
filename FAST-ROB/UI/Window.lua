@@ -41,28 +41,49 @@ function Window.new(api, Components)
     local shadow = U.New("Frame", gui, {
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(814, 554),
+        Size = UDim2.fromOffset(926, 628),
         BackgroundColor3 = Color3.new(0, 0, 0),
         BackgroundTransparency = 0.46,
         BorderSizePixel = 0,
         ZIndex = 1,
     })
-    U.Corner(shadow, 15)
+    U.Corner(shadow, 19)
     local window = U.New("Frame", gui, {
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(810, 550),
+        Size = UDim2.fromOffset(918, 620),
         BackgroundColor3 = Theme.Background,
         BorderSizePixel = 0,
         ClipsDescendants = true,
         ZIndex = 2,
     })
-    U.Corner(window, 14)
-    local windowStroke = U.Stroke(window, Theme.Accent, 0.15, 1.2)
+    U.Corner(window, 18)
+    local windowStroke = U.Stroke(window, Theme.Accent, 0.12, 1.35)
+    U.Gradient(window, Theme.Background, Theme.Panel, 90)
     local windowScale = U.New("UIScale", window, { Scale = 0.94 })
     local shadowScale = U.New("UIScale", shadow, { Scale = 0.94 })
-    U.Tween(TweenService, windowScale, 0.36, { Scale = Config.UIScale }, Enum.EasingStyle.Back)
-    U.Tween(TweenService, shadowScale, 0.36, { Scale = Config.UIScale }, Enum.EasingStyle.Back)
+    local function fitScale(value)
+        local camera = Workspace.CurrentCamera
+        if not camera then return math.clamp(value or 1, 0.65, 1.15) end
+        local viewport = camera.ViewportSize
+        local fit = math.min((viewport.X - 30) / 918, (viewport.Y - 30) / 620)
+        return math.clamp(math.min(value or 1, fit), 0.65, 1.15)
+    end
+    local initialScale = fitScale(Config.UIScale)
+    U.Tween(TweenService, windowScale, 0.42, { Scale = initialScale }, Enum.EasingStyle.Quint)
+    U.Tween(TweenService, shadowScale, 0.42, { Scale = initialScale }, Enum.EasingStyle.Quint)
+
+    local ambient = U.New("Frame", window, {
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, 0, 0, -110),
+        Size = UDim2.fromOffset(440, 310),
+        BackgroundColor3 = Theme.Accent,
+        BackgroundTransparency = 0.94,
+        BorderSizePixel = 0,
+        ZIndex = 2,
+    })
+    U.Corner(ambient, 180)
+    U.Gradient(ambient, Theme.Accent, Theme.Background, 25)
 
     local glow = U.New("Frame", window, {
         Position = UDim2.fromOffset(18, 0),
@@ -74,64 +95,113 @@ function Window.new(api, Components)
     U.Gradient(glow, Theme.Accent, Theme.Panel2, 0)
 
     local sidebar = U.New("Frame", window, {
-        Size = UDim2.new(0, 174, 1, 0),
+        Size = UDim2.new(0, 188, 1, 0),
         BackgroundColor3 = Theme.Sidebar,
         BorderSizePixel = 0,
         ZIndex = 3,
     })
+    local logo = U.New("Frame", sidebar, {
+        Position = UDim2.fromOffset(16, 16),
+        Size = UDim2.fromOffset(40, 40),
+        BackgroundColor3 = Theme.Panel2,
+        BorderSizePixel = 0,
+        ZIndex = 5,
+    })
+    U.Corner(logo, 12)
+    U.Gradient(logo, Theme.Accent, Theme.Panel2, 45)
+    U.Stroke(logo, Theme.Accent, 0.38, 1)
+    U.Label(logo, {
+        Size = UDim2.fromScale(1, 1),
+        Text = "F",
+        Font = Enum.Font.GothamBlack,
+        TextSize = 23,
+        TextColor3 = Theme.Text,
+        TextXAlignment = Enum.TextXAlignment.Center,
+    })
     U.Label(sidebar, {
-        Position = UDim2.fromOffset(18, 18),
-        Size = UDim2.fromOffset(140, 27),
+        Position = UDim2.fromOffset(65, 16),
+        Size = UDim2.fromOffset(110, 24),
         Text = "FAST ROB",
         Font = Enum.Font.GothamBlack,
-        TextSize = 20,
+        TextSize = 18,
         TextColor3 = Theme.Text,
     })
     local brandCaption = U.Label(sidebar, {
-        Position = UDim2.fromOffset(19, 46),
-        Size = UDim2.fromOffset(140, 16),
-        Text = "HVH  /  PREMIUM CLIENT",
+        Position = UDim2.fromOffset(66, 39),
+        Size = UDim2.fromOffset(108, 15),
+        Text = "PURPLE EDITION",
         Font = Enum.Font.Code,
         TextSize = 8,
         TextColor3 = Theme.Accent,
     })
     U.New("Frame", sidebar, {
-        Position = UDim2.fromOffset(17, 76),
-        Size = UDim2.new(1, -34, 0, 1),
+        Position = UDim2.fromOffset(16, 75),
+        Size = UDim2.new(1, -32, 0, 1),
         BackgroundColor3 = Theme.Border,
+        BackgroundTransparency = 0.18,
         BorderSizePixel = 0,
     })
     U.Label(sidebar, {
-        Position = UDim2.fromOffset(19, 91),
-        Size = UDim2.fromOffset(130, 15),
-        Text = "NAVIGATION",
+        Position = UDim2.fromOffset(18, 91),
+        Size = UDim2.fromOffset(140, 15),
+        Text = "WORKSPACE",
         Font = Enum.Font.GothamBold,
         TextSize = 8,
         TextColor3 = Theme.Muted,
     })
-    U.Label(sidebar, {
+
+    local profile = U.New("Frame", sidebar, {
         AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.new(0, 18, 1, -12),
-        Size = UDim2.new(1, -30, 0, 16),
-        Text = "FAST ROB  •  CLIENT UI",
+        Position = UDim2.new(0, 11, 1, -12),
+        Size = UDim2.new(1, -22, 0, 60),
+        BackgroundColor3 = Theme.Panel,
+        BackgroundTransparency = 0.08,
+        BorderSizePixel = 0,
+        ZIndex = 4,
+    })
+    U.Corner(profile, 11)
+    local profileStroke = U.Stroke(profile, Theme.Border, 0.32, 1)
+    local profileDot = U.New("Frame", profile, {
+        Position = UDim2.fromOffset(12, 18),
+        Size = UDim2.fromOffset(7, 7),
+        BackgroundColor3 = Theme.Good,
+        BorderSizePixel = 0,
+        ZIndex = 5,
+    })
+    U.Corner(profileDot, 5)
+    U.Label(profile, {
+        Position = UDim2.fromOffset(27, 9),
+        Size = UDim2.new(1, -35, 0, 17),
+        Text = "XENO SESSION",
+        Font = Enum.Font.GothamBold,
+        TextSize = 9,
+        TextColor3 = Theme.Text,
+        ZIndex = 5,
+    })
+    U.Label(profile, {
+        Position = UDim2.fromOffset(27, 27),
+        Size = UDim2.new(1, -35, 0, 16),
+        Text = "CLIENT ACTIVE",
         Font = Enum.Font.Code,
         TextSize = 8,
         TextColor3 = Theme.Muted,
+        ZIndex = 5,
     })
 
     local marker = U.New("Frame", sidebar, {
-        Position = UDim2.fromOffset(10, 118),
-        Size = UDim2.new(1, -20, 0, 39),
+        Position = UDim2.fromOffset(9, 127),
+        Size = UDim2.new(1, -18, 0, 43),
         BackgroundColor3 = Theme.Panel2,
         BackgroundTransparency = 0.1,
         BorderSizePixel = 0,
         ZIndex = 4,
     })
-    U.Corner(marker, 7)
+    U.Corner(marker, 10)
+    U.Gradient(marker, Theme.Panel2, Theme.Hover, 0)
     local markerStroke = U.Stroke(marker, Theme.Accent, 0.55, 1)
     local markerLine = U.New("Frame", marker, {
-        Position = UDim2.fromOffset(0, 8),
-        Size = UDim2.fromOffset(3, 23),
+        Position = UDim2.fromOffset(0, 9),
+        Size = UDim2.fromOffset(3, 25),
         BackgroundColor3 = Theme.Accent,
         BorderSizePixel = 0,
         ZIndex = 5,
@@ -139,39 +209,65 @@ function Window.new(api, Components)
     U.Corner(markerLine, 2)
 
     local header = U.New("Frame", window, {
-        Position = UDim2.fromOffset(186, 11),
-        Size = UDim2.new(1, -198, 0, 56),
+        Position = UDim2.fromOffset(200, 14),
+        Size = UDim2.new(1, -214, 0, 64),
         BackgroundColor3 = Theme.Panel,
         BorderSizePixel = 0,
         ZIndex = 4,
     })
-    U.Corner(header, 9)
-    local headerStroke = U.Stroke(header, Theme.Border, 0.3, 1)
+    U.Corner(header, 13)
+    local headerStroke = U.Stroke(header, Theme.Border, 0.22, 1)
+    U.Gradient(header, Theme.Panel, Theme.Panel2, 0)
+    U.Label(header, {
+        Position = UDim2.fromOffset(17, 7),
+        Size = UDim2.new(0.7, 0, 0, 13),
+        Text = "FAST ROB  /  CONTROL CENTER",
+        Font = Enum.Font.Code,
+        TextSize = 8,
+        TextColor3 = Theme.Accent,
+    })
     local pageTitle = U.Label(header, {
-        Position = UDim2.fromOffset(15, 6),
-        Size = UDim2.new(0.55, 0, 0, 23),
+        Position = UDim2.fromOffset(16, 20),
+        Size = UDim2.new(0.55, 0, 0, 24),
         Text = "COMBAT",
         Font = Enum.Font.GothamBlack,
-        TextSize = 15,
+        TextSize = 17,
         TextColor3 = Theme.Text,
     })
     local pageSubtitle = U.Label(header, {
-        Position = UDim2.fromOffset(16, 29),
-        Size = UDim2.new(0.7, 0, 0, 14),
+        Position = UDim2.fromOffset(17, 44),
+        Size = UDim2.new(0.72, 0, 0, 13),
         Text = "TARGET CONFIGURATION / UI PROFILE",
         Font = Enum.Font.Code,
         TextSize = 8,
         TextColor3 = Theme.Muted,
     })
-    U.Label(header, {
+    local readyBadge = U.New("Frame", header, {
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -85, 0.5, 0),
-        Size = UDim2.fromOffset(78, 18),
-        Text = "●  READY",
-        Font = Enum.Font.Code,
-        TextSize = 9,
+        Position = UDim2.new(1, -104, 0.5, 0),
+        Size = UDim2.fromOffset(94, 27),
+        BackgroundColor3 = Theme.Panel2,
+        BorderSizePixel = 0,
+        ZIndex = 5,
+    })
+    U.Corner(readyBadge, 8)
+    U.Stroke(readyBadge, Theme.Border, 0.35, 1)
+    local readyDot = U.New("Frame", readyBadge, {
+        Position = UDim2.fromOffset(10, 10),
+        Size = UDim2.fromOffset(7, 7),
+        BackgroundColor3 = Theme.Good,
+        BorderSizePixel = 0,
+        ZIndex = 6,
+    })
+    U.Corner(readyDot, 5)
+    U.Label(readyBadge, {
+        Position = UDim2.fromOffset(22, 0),
+        Size = UDim2.new(1, -24, 1, 0),
+        Text = "READY",
+        Font = Enum.Font.GothamBold,
+        TextSize = 8,
         TextColor3 = Theme.Good,
-        TextXAlignment = Enum.TextXAlignment.Center,
+        ZIndex = 6,
     })
     local hideButton = U.Button(header, {
         Position = UDim2.new(1, -62, 0.5, -12),
@@ -198,8 +294,8 @@ function Window.new(api, Components)
     })
 
     local content = U.New("Frame", window, {
-        Position = UDim2.fromOffset(186, 77),
-        Size = UDim2.new(1, -198, 1, -89),
+        Position = UDim2.fromOffset(200, 90),
+        Size = UDim2.new(1, -214, 1, -104),
         BackgroundTransparency = 1,
         ZIndex = 3,
     })
@@ -216,8 +312,10 @@ function Window.new(api, Components)
         local root = U.New("Frame", content, {
             Size = UDim2.fromScale(1, 1),
             BackgroundTransparency = 1,
+            Position = UDim2.fromOffset(0, 0),
             Visible = false,
         })
+        local pageScale = U.New("UIScale", root, { Scale = 1 })
         local columns = {}
         for col = 1, 2 do
             local x = col == 1 and 0 or 0.515
@@ -246,10 +344,11 @@ function Window.new(api, Components)
             end)
             table.insert(columns, scroll)
         end
-        pages[name] = { Root = root, Columns = columns }
+        pages[name] = { Root = root, Columns = columns, Scale = pageScale }
     end
 
     local function showTab(name)
+        if not pages[name] or (currentTab == name and pages[name].Root.Visible) then return end
         currentTab = name
         pageTitle.Text = name
         pageSubtitle.Text = descriptions[name]
@@ -257,23 +356,39 @@ function Window.new(api, Components)
             local active = tabName == name
             tab.Label.TextColor3 = active and Theme.Text or Theme.Muted
             tab.Icon.TextColor3 = active and Theme.Text or Theme.Accent
-            pages[tabName].Root.Visible = active
+            if active then
+                pages[tabName].Root.Visible = true
+                pages[tabName].Root.Position = UDim2.fromOffset(9, 0)
+                pages[tabName].Scale.Scale = 0.985
+                U.Tween(TweenService, pages[tabName].Root, 0.28, {
+                    Position = UDim2.fromOffset(0, 0),
+                }, Enum.EasingStyle.Quint)
+                U.Tween(TweenService, pages[tabName].Scale, 0.28, {
+                    Scale = 1,
+                }, Enum.EasingStyle.Quint)
+            else
+                pages[tabName].Root.Visible = false
+            end
         end
         if tabs[name] then
-            U.Tween(TweenService, marker, 0.24, {
-                Position = UDim2.fromOffset(10, tabs[name].Y),
-            })
+            U.Tween(TweenService, marker, 0.32, {
+                Position = UDim2.fromOffset(9, tabs[name].Y - 1),
+            }, Enum.EasingStyle.Quint)
         end
     end
 
     for index, name in ipairs(names) do
-        local y = 118 + (index - 1) * 45
+        local y = 128 + (index - 1) * 48
         local button = U.Button(sidebar, {
             Position = UDim2.fromOffset(10, y),
-            Size = UDim2.new(1, -20, 0, 39),
+            Size = UDim2.new(1, -18, 0, 43),
+            BackgroundColor3 = Theme.Panel2,
+            BackgroundTransparency = 1,
             Text = "",
             ZIndex = 6,
         })
+        U.Corner(button, 10)
+        local tabStroke = U.Stroke(button, Theme.Accent, 1, 1)
         local icon = U.Label(button, {
             Position = UDim2.fromOffset(12, 0),
             Size = UDim2.fromOffset(22, 39),
@@ -292,18 +407,20 @@ function Window.new(api, Components)
             TextColor3 = Theme.Muted,
             ZIndex = 7,
         })
-        tabs[name] = { Button = button, Icon = icon, Label = label, Y = y }
+        tabs[name] = { Button = button, Icon = icon, Label = label, Y = y, Stroke = tabStroke }
         button.Activated:Connect(function() showTab(name) end)
         button.MouseEnter:Connect(function()
             if currentTab ~= name then
-                label.TextColor3 = Theme.Soft
-                icon.TextColor3 = Theme.Text
+                U.Tween(TweenService, button, 0.16, { BackgroundTransparency = 0.82 })
+                U.Tween(TweenService, label, 0.16, { TextColor3 = Theme.Soft })
+                U.Tween(TweenService, icon, 0.16, { TextColor3 = Theme.Text })
             end
         end)
         button.MouseLeave:Connect(function()
             if currentTab ~= name then
-                label.TextColor3 = Theme.Muted
-                icon.TextColor3 = Theme.Accent
+                U.Tween(TweenService, button, 0.16, { BackgroundTransparency = 1 })
+                U.Tween(TweenService, label, 0.16, { TextColor3 = Theme.Muted })
+                U.Tween(TweenService, icon, 0.16, { TextColor3 = Theme.Accent })
             end
         end)
     end
@@ -352,10 +469,11 @@ function Window.new(api, Components)
             ZIndex = 102,
         })
         local scale = U.New("UIScale", toast, { Scale = 0.88 })
-        U.Tween(TweenService, toast, 0.2, { BackgroundTransparency = 0.04 })
-        U.Tween(TweenService, edge, 0.2, { BackgroundTransparency = 0 })
-        U.Tween(TweenService, label, 0.2, { TextTransparency = 0 })
-        U.Tween(TweenService, scale, 0.28, { Scale = 1 }, Enum.EasingStyle.Back)
+        U.Stroke(toast, Theme.Border, 0.38, 1)
+        U.Tween(TweenService, toast, 0.26, { BackgroundTransparency = 0.04 })
+        U.Tween(TweenService, edge, 0.26, { BackgroundTransparency = 0 })
+        U.Tween(TweenService, label, 0.26, { TextTransparency = 0 })
+        U.Tween(TweenService, scale, 0.32, { Scale = 1 }, Enum.EasingStyle.Quint)
         task.delay(2.3, function()
             if not toast.Parent then return end
             U.Tween(TweenService, toast, 0.2, { BackgroundTransparency = 1 })
@@ -413,13 +531,14 @@ function Window.new(api, Components)
         visible = state == true
         if visible then
             window.Visible, shadow.Visible = true, true
-            windowScale.Scale = math.max(0.88, (Config.UIScale or 1) * 0.93)
+            local targetScale = fitScale(Config.UIScale)
+            windowScale.Scale = targetScale * 0.965
             shadowScale.Scale = windowScale.Scale
-            U.Tween(TweenService, windowScale, 0.24, { Scale = Config.UIScale or 1 }, Enum.EasingStyle.Back)
-            U.Tween(TweenService, shadowScale, 0.24, { Scale = Config.UIScale or 1 }, Enum.EasingStyle.Back)
+            U.Tween(TweenService, windowScale, 0.3, { Scale = targetScale }, Enum.EasingStyle.Quint)
+            U.Tween(TweenService, shadowScale, 0.3, { Scale = targetScale }, Enum.EasingStyle.Quint)
         else
-            U.Tween(TweenService, windowScale, 0.14, { Scale = 0.92 })
-            U.Tween(TweenService, shadowScale, 0.14, { Scale = 0.92 })
+            U.Tween(TweenService, windowScale, 0.18, { Scale = fitScale(Config.UIScale) * 0.965 }, Enum.EasingStyle.Quint)
+            U.Tween(TweenService, shadowScale, 0.18, { Scale = fitScale(Config.UIScale) * 0.965 }, Enum.EasingStyle.Quint)
             task.delay(0.15, function()
                 if not visible and not unloaded then
                     window.Visible, shadow.Visible = false, false
@@ -431,7 +550,8 @@ function Window.new(api, Components)
     function self:SetScale(value)
         value = math.clamp(tonumber(value) or 1, 0.75, 1.15)
         Config.UIScale = value
-        windowScale.Scale, shadowScale.Scale = value, value
+        local scale = fitScale(value)
+        windowScale.Scale, shadowScale.Scale = scale, scale
     end
 
     function self:SetCrosshairEnabled(value)
@@ -551,12 +671,18 @@ function Window.new(api, Components)
         markerLine.BackgroundColor3 = Theme.Accent
         brandCaption.TextColor3 = Theme.Accent
         glow.BackgroundColor3 = Theme.Accent
+        ambient.BackgroundColor3 = Theme.Accent
+        profileStroke.Color = Theme.Border
         watermarkEdge.BackgroundColor3 = Theme.Accent
+        for _, tab in pairs(tabs) do
+            tab.Stroke.Color = Theme.Accent
+        end
         for _, line in ipairs(crosshairLines) do line.BackgroundColor3 = Theme.Accent end
         for name, tab in pairs(tabs) do
             local active = name == currentTab
             tab.Label.TextColor3 = active and Theme.Text or Theme.Muted
             tab.Icon.TextColor3 = active and Theme.Text or Theme.Accent
+            tab.Stroke.Transparency = active and 0.72 or 1
         end
         for _, page in pairs(pages) do
             for _, scroll in ipairs(page.Columns) do scroll.ScrollBarImageColor3 = Theme.Accent end
