@@ -44,6 +44,17 @@ return function(api, ui)
         name.Visible = false
         name.Parent = screenGui
 
+        local money = Instance.new("TextLabel")
+        money.Name = "Money"
+        money.BackgroundTransparency = 1
+        money.Font = Enum.Font.GothamBold
+        money.TextSize = 10
+        money.TextColor3 = Theme.Good
+        money.TextStrokeTransparency = 0.35
+        money.TextXAlignment = Enum.TextXAlignment.Center
+        money.Visible = false
+        money.Parent = screenGui
+
         local distance = Instance.new("TextLabel")
         distance.Name = "Distance"
         distance.BackgroundTransparency = 1
@@ -81,14 +92,16 @@ return function(api, ui)
         highlight.Parent = Workspace
 
         return {
-            Box = box, Stroke = stroke, Name = name, Distance = distance,
+            Box = box, Stroke = stroke, Name = name, Money = money, Distance = distance,
             HealthBack = healthBack, HealthFill = healthFill, Highlight = highlight,
+            MoneyRefreshAt = 0, MoneyValue = nil,
         }
     end
 
     local function hide(data)
         data.Box.Visible = false
         data.Name.Visible = false
+        data.Money.Visible = false
         data.Distance.Visible = false
         data.HealthBack.Visible = false
         data.Highlight.Enabled = false
@@ -140,6 +153,99 @@ return function(api, ui)
         if width < 2 or height < 2 then return nil end
         return minX, minY, width, height
     end
+
+    local function parseMoney(value)
+        if type(value) == "number" then
+            if value == value and value ~= math.huge and value ~= -math.huge then
+                return value
+            end
+            return nil
+        end
+        if type(value) ~= "string" then return nil end
+        local numeric = value:match("%-?%d[%d,]*%.?%d*")
+        if not numeric then return nil end
+        return tonumber(numeric:gsub(",", ""))
+    end
+
+    local function moneyNameScore(name)
+        local key = string.lower(tostring(name)):gsub("[^%w]", "")
+        if key == "money" or key == "cash" or key == "dollars"
+            or key == "wallet" or key == "balance" or key == "currency" then
+            return 120
+        end
+        if key:find("spent", 1, true) or key:find("earned", 1, true)
+            or key:find("damage", 1, true) then
+            return 0
+        end
+        if key:find("money", 1, true) or key:find("cash", 1, true)
+            or key:find("dollar", 1, true) or key:find("wallet", 1, true)
+            or key:find("balance", 1, true) or key:find("currency", 1, true) then
+            return 90
+        end
+        return 0
+    end
+
+    local function formatMoney(value)
+        local negative = value < 0
+        local whole = tostring(math.floor(math.abs(value) + 0.5))
+        local reversed = whole:reverse():gsub("(%d%d%d)", "%1,")
+        whole = reversed:reverse():gsub("^,", "")
+        return (negative and "-$" or "$") .. whole
+    end
+
+    local function findPlayerMoney(player, character)
+        local bestAmount, bestScore
+        local function consider(value, name, bonus)
+            local score = moneyNameScore(name)
+            if score <= 0 then return end
+            local amount = parseMoney(value)
+            if amount == nil then return end
+            score = score + (bonus or 0)
+            if not bestScore or score > bestScore then
+                bestAmount, bestScore = amount, score
+            end
+        end
+
+        local function scanAttributes(instance, bonus)
+            local ok, attributes = pcall(function()
+                return instance:GetAttributes()
+            end)
+            if not ok or type(attributes) ~= "table" then return end
+            for name, value in pairs(attributes) do
+                consider(value, name, bonus)
+            end
+        end
+
+        local function scanValues(root)
+            if not root then return end
+            local ok, descendants = pcall(function()
+                return root:GetDescendants()
+            end)
+            if not ok then return end
+            for _, item in ipairs(descendants) do
+                if item:IsA("IntValue") or item:IsA("NumberValue") or item:IsA("StringValue") then
+                    local valueOk, value = pcall(function() return item.Value end)
+                    if valueOk then consider(value, item.Name, 5) end
+                end
+            end
+        end
+
+        scanAttributes(player, 10)
+        scanAttributes(character, 5)
+        scanValues(player)
+        scanValues(character)
+        return bestAmount
+    end
+
+    local function getPlayerMoney(player, character, data)
+        local now = os.clock()
+        if now >= data.MoneyRefreshAt then
+            data.MoneyValue = findPlayerMoney(player, character)
+            data.MoneyRefreshAt = now + 0.75
+        end
+        return data.MoneyValue
+    end
+
     local function updatePlayer(player, camera)
         if player == LocalPlayer then return end
         local data = tracked[player]
@@ -165,11 +271,13 @@ return function(api, ui)
         data.Highlight.Adornee = character
         data.Highlight.FillColor = Theme.Accent
         data.Highlight.OutlineColor = Theme.Accent
+        data.Money.TextColor3 = Theme.Good
         data.Highlight.Enabled = chamsEnabled == true
 
         if not espEnabled then
             data.Box.Visible = false
             data.Name.Visible = false
+            data.Money.Visible = false
             data.Distance.Visible = false
             data.HealthBack.Visible = false
             return
@@ -178,6 +286,7 @@ return function(api, ui)
         local x, y, width, height = bounds(character, camera)
         if not x then
             data.Box.Visible, data.Name.Visible = false, false
+            data.Money.Visible = false
             data.Distance.Visible, data.HealthBack.Visible = false, false
             return
         end
@@ -191,6 +300,18 @@ return function(api, ui)
         data.Name.Size = UDim2.fromOffset(width, 15)
         data.Name.Text = player.DisplayName
         data.Name.Visible = Config.Names ~= false
+
+        local money = Config.PlayerMoneyESP and getPlayerMoney(player, character, data) or nil
+        if money ~= nil then
+            data.Money.AnchorPoint = Vector2.new(0.5, 0)
+            data.Money.Position = UDim2.fromOffset(x + width / 2, y - (Config.Names ~= false and 32 or 17))
+            data.Money.Size = UDim2.fromOffset(math.max(width, 60), 14)
+            data.Money.Text = formatMoney(money)
+            data.Money.TextColor3 = Theme.Good
+            data.Money.Visible = true
+        else
+            data.Money.Visible = false
+        end
 
         data.Distance.Position = UDim2.fromOffset(x, y + height + 1)
         data.Distance.Size = UDim2.fromOffset(width, 14)
