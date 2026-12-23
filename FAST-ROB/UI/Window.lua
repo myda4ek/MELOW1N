@@ -5,7 +5,7 @@ function Window.new(api, Components)
     local U, Theme, Config = api.Utils, api.Theme, api.Config
     local S, TweenService = api.Services, api.Services.TweenService
     local UIS, RunService = S.UserInputService, S.RunService
-    local Player = S.LocalPlayer
+    local Workspace, Player = S.Workspace, S.LocalPlayer
     local self = {}
     local pages, tabs, connections = {}, {}, {}
     local refreshers = api.Refreshers
