@@ -1,10 +1,10 @@
--- Saved presets only; this page does not alter the game world or character.
+-- Camera FOV plus saved environment and movement preferences.
 return function(api, ui)
-    local world = ui:CreateSection("WORLD", 1, "ENVIRONMENT PRESET", "SAVED VALUES ONLY")
+    local world = ui:CreateSection("WORLD", 1, "CAMERA & ENVIRONMENT", "LIVE CAMERA FOV / SAVED ENVIRONMENT PRESETS")
+    world:AddToggle("Enable custom camera FOV", "CustomFOV", false)
+    world:AddSlider("Camera FOV", "CameraFOV", 40, 120, 90, 1)
     world:AddToggle("Fullbright preference", "Fullbright", false)
     world:AddToggle("Remove fog preference", "RemoveFog", false)
-    world:AddToggle("Custom camera FOV preference", "CustomFOV", false)
-    world:AddSlider("Camera FOV value", "CameraFOV", 40, 120, 90, 1)
     world:Finish()
 
     local movement = ui:CreateSection("WORLD", 2, "MOVEMENT PRESET", "SAVED VALUES ONLY")
