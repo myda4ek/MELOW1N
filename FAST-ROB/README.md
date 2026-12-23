@@ -2,26 +2,23 @@
 
 Modular Roblox client UI and client-side features. Designed for controlled/private test experiences.
 
-## Interface 1.3.2
-- Larger 918×620 layout with a responsive UI scale.
-- Refined sidebar, status panel, gradient cards and brighter purple accents.
-- Smooth page transitions, hover states, notifications and slider motion.
-- Purple slider track/fill/knob; the transparent hit target no longer covers the slider.
+## Interface 1.3.3
+- Premium dark-purple interface with responsive scaling, animated navigation, hover states and notifications.
 - Compact animated black-purple hotbar centered at the top when minimized.
-- Larger animated hotbar with FPS, OPEN MENU, and Twitch/Telegram links integrated on its lower row.
-- Hotbar and main window use eased, draggable movement.
-- Menu cursor is continuously kept visible and unlocked while the menu is open, then the previous mouse state is restored.
+- Hotbar FPS display, OPEN MENU, and Twitch/Telegram links.
+- Eased draggable movement for the hotbar and main window.
+- Right Shift opens the menu and reveals the cursor; minimizing restores the previous game mouse state.
+- Animated startup splash with module progress.
 
 ## Features
-- COMBAT: Aim Assist with configurable activation key, FOV, smoothness, target part, sticky target, team and visibility filters.
-- RAGE: local spinbot with cleanup and a Silent Aim compatibility check (weapon-specific adapter and executor hooks required).
-- WORLD: camera FOV is applied after Roblox's default camera update, with an Apply button and restoration when disabled or unloaded.
-- Player ESP: boxes, names, distance, health bars and through-wall Highlight (Chams).
-- Purple premium window, animated navigation, hover feedback and notifications.
-- Crosshair, watermark, theme accents, UI scaling and unload.
+- COMBAT: camera Aimbot with activation key, FOV, 0–100 smoothness, target part, sticky target and visibility check. No Team Check in Aimbot.
+- RAGE: local spinbot.
+- VISUALS: player ESP, optional ESP team filter, boxes, names, distance, health bars and Chams.
+- WORLD: live camera FOV control plus a separate fixed third-person camera distance setting. Original camera values are restored when disabled or unloaded.
+- Crosshair, watermark, dollar HUD, theme accents, UI scaling and unload.
 
 ## Repository structure
-```text
+\`\`\`text
 MELOW1N/
 └── FAST-ROB/
     ├── Main.lua
@@ -32,7 +29,7 @@ MELOW1N/
     │   ├── Components.lua
     │   └── Utils.lua
     ├── Features/
-    │   ├── AimAssist.lua
+    │   ├── Aimbot.lua
     │   ├── CameraFOV.lua
     │   ├── Rage.lua
     │   ├── MoneyHUD.lua
@@ -47,14 +44,14 @@ MELOW1N/
     │   └── World.lua
     └── UI/
         └── Window.lua
-```
+\`\`\`
 
 ## Legacy archive
-`Legacy/fast_rob_hvh.lua` is the previous standalone monolithic client. It is retained for reference and is not loaded by `Main.lua`.
+\`Legacy/fast_rob_hvh.lua\` is the previous standalone monolithic client. It is retained for reference and is not loaded by \`Main.lua\`.
 
 ## Launch
-```lua
+\`\`\`lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB/Main.lua"))()
-```
+\`\`\`
 
-Menu key: `RIGHT SHIFT`. Opening the menu reveals the mouse cursor; minimizing restores the previous game mouse state. Aim activation key defaults to `RMB` (hold right mouse button). Change it using the Aim key control in COMBAT.
+Menu key: \`RIGHT SHIFT\`. Aim activation key defaults to \`RMB\` (hold right mouse button). Change it using the Aim key control in COMBAT.
