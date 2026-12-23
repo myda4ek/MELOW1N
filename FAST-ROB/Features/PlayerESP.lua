@@ -254,7 +254,7 @@ return function(api, ui)
         local now = os.clock()
         if now >= data.MoneyRefreshAt then
             data.MoneyValue = findPlayerMoney(player, character)
-            data.MoneyRefreshAt = now + 0.75
+            data.MoneyRefreshAt = now + 20
         end
         return data.MoneyValue
     end
