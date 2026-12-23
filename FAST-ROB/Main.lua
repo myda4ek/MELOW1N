@@ -15,7 +15,7 @@ if not player then error("FAST ROB: LocalPlayer unavailable") end
 if type(loadstring) ~= "function" then error("FAST ROB: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.3.2"
+local REVISION = "1.3.3"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
@@ -24,6 +24,197 @@ end
 
 local old = env.FASTROB_HVH_UI
 if old and type(old.Unload) == "function" then pcall(function() old:Unload() end) end
+
+local function createIntro()
+    local parent
+    if type(gethui) == "function" then
+        local ok, value = pcall(gethui)
+        if ok then parent = value end
+    end
+    if not parent then
+        local ok, value = pcall(function() return game:GetService("CoreGui") end)
+        if ok then parent = value end
+    end
+    if not parent then parent = player:WaitForChild("PlayerGui") end
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "FASTROB_STARTUP"
+    gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
+    gui.DisplayOrder = 10000
+    gui.Parent = parent
+
+    local backdrop = Instance.new("Frame")
+    backdrop.Size = UDim2.fromScale(1, 1)
+    backdrop.BackgroundColor3 = Color3.fromRGB(7, 5, 12)
+    backdrop.BackgroundTransparency = 1
+    backdrop.BorderSizePixel = 0
+    backdrop.Parent = gui
+
+    local card = Instance.new("Frame")
+    card.AnchorPoint = Vector2.new(0.5, 0.5)
+    card.Position = UDim2.fromScale(0.5, 0.5)
+    card.Size = UDim2.fromOffset(370, 202)
+    card.BackgroundColor3 = Color3.fromRGB(17, 12, 27)
+    card.BackgroundTransparency = 0.04
+    card.BorderSizePixel = 0
+    card.Parent = backdrop
+    local cardCorner = Instance.new("UICorner")
+    cardCorner.CornerRadius = UDim.new(0, 16)
+    cardCorner.Parent = card
+    local cardStroke = Instance.new("UIStroke")
+    cardStroke.Color = Color3.fromRGB(151, 92, 255)
+    cardStroke.Transparency = 0.24
+    cardStroke.Thickness = 1.2
+    cardStroke.Parent = card
+    local cardScale = Instance.new("UIScale")
+    cardScale.Scale = 0.86
+    cardScale.Parent = card
+
+    local logoRing = Instance.new("Frame")
+    logoRing.AnchorPoint = Vector2.new(0.5, 0)
+    logoRing.Position = UDim2.new(0.5, 0, 0, 20)
+    logoRing.Size = UDim2.fromOffset(48, 48)
+    logoRing.BackgroundTransparency = 1
+    logoRing.Parent = card
+    local ringCorner = Instance.new("UICorner")
+    ringCorner.CornerRadius = UDim.new(1, 0)
+    ringCorner.Parent = logoRing
+    local ringStroke = Instance.new("UIStroke")
+    ringStroke.Color = Color3.fromRGB(188, 135, 255)
+    ringStroke.Thickness = 2
+    ringStroke.Transparency = 0.12
+    ringStroke.Parent = logoRing
+
+    local logo = Instance.new("TextLabel")
+    logo.Size = UDim2.fromScale(1, 1)
+    logo.BackgroundTransparency = 1
+    logo.Text = "F"
+    logo.Font = Enum.Font.GothamBlack
+    logo.TextSize = 26
+    logo.TextColor3 = Color3.fromRGB(250, 246, 255)
+    logo.Parent = logoRing
+
+    local title = Instance.new("TextLabel")
+    title.AnchorPoint = Vector2.new(0.5, 0)
+    title.Position = UDim2.new(0.5, 0, 0, 78)
+    title.Size = UDim2.new(1, -30, 0, 29)
+    title.BackgroundTransparency = 1
+    title.Text = "FAST ROB"
+    title.Font = Enum.Font.GothamBlack
+    title.TextSize = 22
+    title.TextColor3 = Color3.fromRGB(250, 246, 255)
+    title.Parent = card
+
+    local subtitle = Instance.new("TextLabel")
+    subtitle.AnchorPoint = Vector2.new(0.5, 0)
+    subtitle.Position = UDim2.new(0.5, 0, 0, 107)
+    subtitle.Size = UDim2.new(1, -30, 0, 15)
+    subtitle.BackgroundTransparency = 1
+    subtitle.Text = "INITIALIZING CLIENT"
+    subtitle.Font = Enum.Font.Code
+    subtitle.TextSize = 9
+    subtitle.TextColor3 = Color3.fromRGB(167, 139, 204)
+    subtitle.Parent = card
+
+    local track = Instance.new("Frame")
+    track.Position = UDim2.fromOffset(35, 150)
+    track.Size = UDim2.new(1, -70, 0, 4)
+    track.BackgroundColor3 = Color3.fromRGB(48, 36, 65)
+    track.BorderSizePixel = 0
+    track.Parent = card
+    local trackCorner = Instance.new("UICorner")
+    trackCorner.CornerRadius = UDim.new(1, 0)
+    trackCorner.Parent = track
+
+    local fill = Instance.new("Frame")
+    fill.Size = UDim2.fromScale(0, 1)
+    fill.BackgroundColor3 = Color3.fromRGB(171, 112, 255)
+    fill.BorderSizePixel = 0
+    fill.Parent = track
+    local fillCorner = Instance.new("UICorner")
+    fillCorner.CornerRadius = UDim.new(1, 0)
+    fillCorner.Parent = fill
+
+    local status = Instance.new("TextLabel")
+    status.Position = UDim2.fromOffset(35, 163)
+    status.Size = UDim2.new(1, -85, 0, 18)
+    status.BackgroundTransparency = 1
+    status.Text = "PREPARING MODULES..."
+    status.Font = Enum.Font.Code
+    status.TextSize = 8
+    status.TextColor3 = Color3.fromRGB(151, 133, 178)
+    status.TextXAlignment = Enum.TextXAlignment.Left
+    status.Parent = card
+
+    local percent = Instance.new("TextLabel")
+    percent.AnchorPoint = Vector2.new(1, 0)
+    percent.Position = UDim2.new(1, -35, 0, 163)
+    percent.Size = UDim2.fromOffset(48, 18)
+    percent.BackgroundTransparency = 1
+    percent.Text = "0%"
+    percent.Font = Enum.Font.Code
+    percent.TextSize = 8
+    percent.TextColor3 = Color3.fromRGB(202, 171, 255)
+    percent.TextXAlignment = Enum.TextXAlignment.Right
+    percent.Parent = card
+
+    local ringTween = TweenService:Create(
+        logoRing,
+        TweenInfo.new(2.8, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1),
+        { Rotation = 360 }
+    )
+    ringTween:Play()
+    TweenService:Create(backdrop, TweenInfo.new(0.24), {
+        BackgroundTransparency = 0.1,
+    }):Play()
+    TweenService:Create(cardScale, TweenInfo.new(0.48, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+        Scale = 1,
+    }):Play()
+
+    local finished = false
+    local intro = {}
+    function intro:SetProgress(value, message)
+        if finished then return end
+        value = math.clamp(tonumber(value) or 0, 0, 1)
+        percent.Text = tostring(math.floor(value * 100 + 0.5)) .. "%"
+        if message then
+            status.Text = string.upper(tostring(message))
+        end
+        TweenService:Create(fill, TweenInfo.new(0.18, Enum.EasingStyle.Quint), {
+            Size = UDim2.fromScale(value, 1),
+        }):Play()
+    end
+    function intro:Finish()
+        if finished then return end
+        finished = true
+        pcall(function() ringTween:Cancel() end)
+        TweenService:Create(backdrop, TweenInfo.new(0.36), {
+            BackgroundTransparency = 1,
+        }):Play()
+        TweenService:Create(cardScale, TweenInfo.new(0.34, Enum.EasingStyle.Quint), {
+            Scale = 0.93,
+        }):Play()
+        for _, item in ipairs(card:GetDescendants()) do
+            if item:IsA("TextLabel") then
+                TweenService:Create(item, TweenInfo.new(0.28), { TextTransparency = 1 }):Play()
+            elseif item:IsA("Frame") then
+                TweenService:Create(item, TweenInfo.new(0.28), { BackgroundTransparency = 1 }):Play()
+            elseif item:IsA("UIStroke") then
+                TweenService:Create(item, TweenInfo.new(0.28), { Transparency = 1 }):Play()
+            end
+        end
+        task.delay(0.42, function()
+            pcall(function() gui:Destroy() end)
+        end)
+    end
+    task.delay(14, function() intro:Finish() end)
+    return intro
+end
+
+local intro = createIntro()
+local loadedModules = 0
+local TOTAL_MODULES = 15
 
 local function loadModule(path)
     local ok, source = pcall(function()
@@ -36,6 +227,8 @@ local function loadModule(path)
     if not chunk then error("FAST ROB: syntax error in " .. path .. ": " .. tostring(compileError)) end
     local ran, result = pcall(chunk)
     if not ran then error("FAST ROB: module error in " .. path .. ": " .. tostring(result)) end
+    loadedModules = loadedModules + 1
+    intro:SetProgress(loadedModules / TOTAL_MODULES, path)
     return result
 end
 
@@ -83,12 +276,13 @@ for _, path in ipairs(pages) do
     end)
     if not ok then
         ui:Unload()
+        intro:Finish()
         error("FAST ROB: page error " .. path .. ": " .. tostring(message))
     end
 end
 
 local features = {
-    "Features/AimAssist.lua",
+    "Features/Aimbot.lua",
     "Features/CameraFOV.lua",
     "Features/Rage.lua",
     "Features/PlayerESP.lua",
@@ -98,11 +292,13 @@ for _, path in ipairs(features) do
     local ok, start = pcall(loadModule, path)
     if not ok or type(start) ~= "function" then
         ui:Unload()
+        intro:Finish()
         error("FAST ROB: feature load failed " .. path .. ": " .. tostring(start))
     end
     local started, message = pcall(start, api, ui)
     if not started then
         ui:Unload()
+        intro:Finish()
         error("FAST ROB: feature init failed " .. path .. ": " .. tostring(message))
     end
 end
@@ -112,6 +308,8 @@ ui:SetCrosshairEnabled(Config.CrosshairEnabled)
 ui:SetWatermarkEnabled(Config.WatermarkEnabled)
 ui:RefreshControls()
 ui:Notify("FAST ROB v" .. REVISION .. " loaded", Theme.Accent)
+intro:SetProgress(1, "CLIENT READY")
+intro:Finish()
 env.FASTROB_HVH_UI = ui
 print("[FAST ROB] Modular Purple UI v" .. REVISION .. " loaded")
 print("[FAST ROB] Menu key: " .. Config.MenuKey.Name)
