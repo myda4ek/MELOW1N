@@ -5,6 +5,7 @@ return function(api, ui)
     target:AddToggle("Sticky target", "StickyTarget", true)
     target:AddToggle("Team check", "TeamCheck", true)
     target:AddToggle("Visible check", "VisibleCheck", true)
+    target:AddToggle("FOV circle", "FOVCircle", true)
     target:AddSlider("Aim FOV", "AimFOV", 25, 400, 130, 1)
     target:AddSlider("Smoothness", "AimSmoothness", 1, 30, 8, 1)
     target:AddDropdown("Aim part", "AimPart", { "Head", "HumanoidRootPart", "UpperTorso" }, "Head")
@@ -17,6 +18,7 @@ return function(api, ui)
         api.Config.StickyTarget = api.Defaults.StickyTarget
         api.Config.TeamCheck = api.Defaults.TeamCheck
         api.Config.VisibleCheck = api.Defaults.VisibleCheck
+        api.Config.FOVCircle = api.Defaults.FOVCircle
         api.Config.AimFOV = api.Defaults.AimFOV
         api.Config.AimSmoothness = api.Defaults.AimSmoothness
         api.Config.AimPart = api.Defaults.AimPart
