@@ -33,7 +33,7 @@ MELOW1N/
         └── Settings.lua
 ```
 
-## Launch in Xeno
+## Legacy archive\n`Legacy/fast_rob_hvh.lua` is the old standalone monolithic client. It is kept for reference and is not loaded by `Main.lua`. Use the modular launcher below.\n\n## Launch in Xeno
 ```lua
 loadstring(game:HttpGet("https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB/Main.lua"))()
 ```
