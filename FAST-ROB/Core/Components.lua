@@ -1,0 +1,334 @@
+-- FAST ROB | reusable card controls
+local Components = {}
+
+function Components.new(api)
+    local U, Theme, Config = api.Utils, api.Theme, api.Config
+    local TweenService = api.Services.TweenService
+
+    local function section(parent, title, subtitle)
+        local card = U.New("Frame", parent, {
+            Size = UDim2.new(1, -8, 0, 58),
+            BackgroundColor3 = Theme.Panel,
+            BorderSizePixel = 0,
+        })
+        U.Corner(card, 9)
+        local outline = U.Stroke(card, Theme.Border, 0.32, 1)
+        U.Label(card, {
+            Position = UDim2.fromOffset(13, 8),
+            Size = UDim2.new(1, -26, 0, 18),
+            Text = string.upper(title),
+            Font = Enum.Font.GothamBold,
+            TextSize = 10,
+            TextColor3 = Theme.Text,
+        })
+        U.Label(card, {
+            Position = UDim2.fromOffset(13, 27),
+            Size = UDim2.new(1, -26, 0, 13),
+            Text = subtitle or "CONFIGURATION",
+            Font = Enum.Font.Code,
+            TextSize = 8,
+            TextColor3 = Theme.Muted,
+        })
+        local rule = U.New("Frame", card, {
+            Position = UDim2.fromOffset(13, 47),
+            Size = UDim2.new(1, -26, 0, 1),
+            BackgroundColor3 = Theme.Border,
+            BorderSizePixel = 0,
+        })
+
+        local rows = U.New("Frame", card, {
+            Position = UDim2.fromOffset(10, 54),
+            Size = UDim2.new(1, -20, 0, 0),
+            BackgroundTransparency = 1,
+        })
+        local layout = U.New("UIListLayout", rows, {
+            Padding = UDim.new(0, 2),
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        })
+        layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+            rows.Size = UDim2.new(1, -20, 0, layout.AbsoluteContentSize.Y)
+            card.Size = UDim2.new(1, -8, 0, 61 + layout.AbsoluteContentSize.Y)
+        end)
+
+        local refreshers = {}
+        local function registerRefresh(fn)
+            table.insert(refreshers, fn)
+            table.insert(api.Refreshers, fn)
+        end
+        Theme:Subscribe(function()
+            outline.Color = Theme.Border
+            rule.BackgroundColor3 = Theme.Border
+            for _, fn in ipairs(refreshers) do pcall(fn, false) end
+        end)
+
+        local obj = {}
+        local function row(height)
+            return U.New("Frame", rows, {
+                Size = UDim2.new(1, 0, 0, height),
+                BackgroundTransparency = 1,
+            })
+        end
+
+        function obj:AddToggle(labelText, key, defaultValue, callback)
+            if Config[key] == nil then Config[key] = defaultValue == true end
+            local r = row(29)
+            local label = U.Label(r, {
+                Position = UDim2.fromOffset(2, 0),
+                Size = UDim2.new(1, -58, 1, 0),
+                Text = labelText,
+                TextSize = 10,
+                TextColor3 = Theme.Soft,
+            })
+            local switch = U.Button(r, {
+                AnchorPoint = Vector2.new(1, 0.5),
+                Position = UDim2.new(1, -2, 0.5, 0),
+                Size = UDim2.fromOffset(39, 21),
+                BackgroundColor3 = Theme.Panel2,
+                Text = "",
+            })
+            U.Corner(switch, 20)
+            local stroke = U.Stroke(switch, Theme.Border, 0.2, 1)
+            local knob = U.New("Frame", switch, {
+                Position = UDim2.fromOffset(3, 3),
+                Size = UDim2.fromOffset(15, 15),
+                BackgroundColor3 = Theme.Soft,
+                BorderSizePixel = 0,
+            })
+            U.Corner(knob, 20)
+
+            local function refresh(animated)
+                local enabled = Config[key] == true
+                local pos = UDim2.fromOffset(enabled and 21 or 3, 3)
+                local bg = enabled and Theme.Accent or Theme.Panel2
+                if animated then
+                    U.Tween(TweenService, switch, 0.18, { BackgroundColor3 = bg })
+                    U.Tween(TweenService, knob, 0.2, {
+                        Position = pos,
+                        BackgroundColor3 = enabled and Theme.Text or Theme.Soft,
+                    }, Enum.EasingStyle.Back)
+                else
+                    switch.BackgroundColor3 = bg
+                    knob.Position = pos
+                    knob.BackgroundColor3 = enabled and Theme.Text or Theme.Soft
+                end
+                stroke.Color = enabled and Theme.Accent or Theme.Border
+                label.TextColor3 = enabled and Theme.Text or Theme.Soft
+            end
+            switch.Activated:Connect(function()
+                Config[key] = not Config[key]
+                refresh(true)
+                if callback then callback(Config[key]) end
+            end)
+            registerRefresh(refresh)
+            refresh(false)
+            return switch
+        end
+
+        function obj:AddSlider(labelText, key, minValue, maxValue, defaultValue, step, callback)
+            step = step or 1
+            if Config[key] == nil then Config[key] = defaultValue end
+            local r = row(47)
+            local label = U.Label(r, {
+                Position = UDim2.fromOffset(2, 0),
+                Size = UDim2.new(1, -65, 0, 17),
+                Text = labelText,
+                TextSize = 10,
+                TextColor3 = Theme.Soft,
+            })
+            local valueText = U.Label(r, {
+                AnchorPoint = Vector2.new(1, 0),
+                Position = UDim2.new(1, -2, 0, 0),
+                Size = UDim2.fromOffset(58, 17),
+                Text = tostring(Config[key]),
+                Font = Enum.Font.Code,
+                TextSize = 9,
+                TextColor3 = Theme.Accent,
+                TextXAlignment = Enum.TextXAlignment.Right,
+            })
+            local rail = U.New("Frame", r, {
+                Position = UDim2.fromOffset(2, 31),
+                Size = UDim2.new(1, -4, 0, 4),
+                BackgroundColor3 = Theme.Panel2,
+                BorderSizePixel = 0,
+            })
+            U.Corner(rail, 4)
+            local fill = U.New("Frame", rail, {
+                Size = UDim2.fromScale(0, 1),
+                BackgroundColor3 = Theme.Accent,
+                BorderSizePixel = 0,
+            })
+            U.Corner(fill, 4)
+            local knob = U.New("Frame", rail, {
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.fromScale(0, 0.5),
+                Size = UDim2.fromOffset(11, 11),
+                BackgroundColor3 = Theme.Text,
+                BorderSizePixel = 0,
+            })
+            U.Corner(knob, 8)
+            U.Stroke(knob, Theme.Accent, 0, 1)
+            local hitbox = U.Button(r, {
+                Position = UDim2.fromOffset(0, 22),
+                Size = UDim2.new(1, 0, 0, 20),
+                Text = "",
+                ZIndex = 5,
+            })
+
+            local function refresh()
+                local alpha = math.clamp((Config[key] - minValue) / (maxValue - minValue), 0, 1)
+                fill.Size = UDim2.fromScale(alpha, 1)
+                knob.Position = UDim2.fromScale(alpha, 0.5)
+                valueText.Text = step < 1 and string.format("%.2f", Config[key]) or tostring(Config[key])
+                valueText.TextColor3 = Theme.Accent
+            end
+            local function setFromX(x)
+                local width = math.max(rail.AbsoluteSize.X, 1)
+                local alpha = math.clamp((x - rail.AbsolutePosition.X) / width, 0, 1)
+                local raw = minValue + (maxValue - minValue) * alpha
+                local value = math.floor(raw / step + 0.5) * step
+                if step < 1 then value = math.floor(value * 100 + 0.5) / 100 end
+                value = math.clamp(value, minValue, maxValue)
+                if Config[key] ~= value then
+                    Config[key] = value
+                    refresh()
+                    if callback then callback(value) end
+                end
+            end
+            hitbox.InputBegan:Connect(function(input)
+                if input.UserInputType == Enum.UserInputType.MouseButton1
+                    or input.UserInputType == Enum.UserInputType.Touch then
+                    api.ActiveSlider = setFromX
+                    setFromX(input.Position.X)
+                end
+            end)
+            registerRefresh(refresh)
+            Theme:Subscribe(function()
+                fill.BackgroundColor3 = Theme.Accent
+                refresh()
+            end)
+            refresh()
+            return hitbox
+        end
+
+        function obj:AddDropdown(labelText, key, values, defaultValue, callback)
+            if Config[key] == nil then Config[key] = defaultValue or values[1] end
+            local r = row(30)
+            U.Label(r, {
+                Position = UDim2.fromOffset(2, 0),
+                Size = UDim2.new(0.48, 0, 1, 0),
+                Text = labelText,
+                TextSize = 10,
+                TextColor3 = Theme.Soft,
+            })
+            local button = U.Button(r, {
+                AnchorPoint = Vector2.new(1, 0.5),
+                Position = UDim2.new(1, -2, 0.5, 0),
+                Size = UDim2.fromOffset(112, 24),
+                BackgroundColor3 = Theme.Panel2,
+                Text = "",
+            })
+            U.Corner(button, 5)
+            local outline = U.Stroke(button, Theme.Border, 0.2, 1)
+            local valueLabel = U.Label(button, {
+                Size = UDim2.fromScale(1, 1),
+                Text = tostring(Config[key]),
+                Font = Enum.Font.Code,
+                TextSize = 9,
+                TextColor3 = Theme.Accent,
+                TextXAlignment = Enum.TextXAlignment.Center,
+            })
+            local function refresh()
+                valueLabel.Text = tostring(Config[key])
+                valueLabel.TextColor3 = Theme.Accent
+                outline.Color = Theme.Border
+            end
+            button.Activated:Connect(function()
+                local index = table.find(values, Config[key]) or 0
+                Config[key] = values[index % #values + 1]
+                refresh()
+                if callback then callback(Config[key]) end
+            end)
+            registerRefresh(refresh)
+            refresh()
+            return button
+        end
+
+        function obj:AddKeybind(labelText, key)
+            if Config[key] == nil then Config[key] = Enum.KeyCode.Insert end
+            local r = row(30)
+            U.Label(r, {
+                Position = UDim2.fromOffset(2, 0),
+                Size = UDim2.new(0.48, 0, 1, 0),
+                Text = labelText,
+                TextSize = 10,
+                TextColor3 = Theme.Soft,
+            })
+            local button = U.Button(r, {
+                AnchorPoint = Vector2.new(1, 0.5),
+                Position = UDim2.new(1, -2, 0.5, 0),
+                Size = UDim2.fromOffset(112, 24),
+                BackgroundColor3 = Theme.Panel2,
+                Text = "[ " .. Config[key].Name .. " ]",
+                Font = Enum.Font.Code,
+                TextSize = 9,
+                TextColor3 = Theme.Accent,
+            })
+            U.Corner(button, 5)
+            U.Stroke(button, Theme.Border, 0.2, 1)
+            local function refresh()
+                button.Text = api.CaptureKeyFor == key and "[ PRESS KEY ]" or "[ " .. Config[key].Name .. " ]"
+                button.TextColor3 = Theme.Accent
+            end
+            button.Activated:Connect(function()
+                api.CaptureKeyFor = key
+                refresh()
+                api.Notify("Press a key; ESC cancels", Theme.Accent)
+            end)
+            registerRefresh(refresh)
+        end
+
+        function obj:AddButton(labelText, buttonText, callback, danger)
+            local r = row(33)
+            U.Label(r, {
+                Position = UDim2.fromOffset(2, 0),
+                Size = UDim2.new(1, -94, 1, 0),
+                Text = labelText,
+                TextSize = 10,
+                TextColor3 = Theme.Soft,
+            })
+            local button = U.Button(r, {
+                AnchorPoint = Vector2.new(1, 0.5),
+                Position = UDim2.new(1, -2, 0.5, 0),
+                Size = UDim2.fromOffset(82, 25),
+                BackgroundColor3 = Theme.Panel2,
+                Text = buttonText,
+                Font = Enum.Font.GothamBold,
+                TextSize = 9,
+                TextColor3 = danger and Theme.Bad or Theme.Accent,
+            })
+            U.Corner(button, 5)
+            local outline = U.Stroke(button, danger and Theme.Bad or Theme.Accent, 0.35, 1)
+            button.MouseEnter:Connect(function()
+                U.Tween(TweenService, button, 0.13, { BackgroundColor3 = Theme.Hover })
+            end)
+            button.MouseLeave:Connect(function()
+                U.Tween(TweenService, button, 0.13, { BackgroundColor3 = Theme.Panel2 })
+            end)
+            button.Activated:Connect(callback)
+            Theme:Subscribe(function()
+                button.TextColor3 = danger and Theme.Bad or Theme.Accent
+                outline.Color = danger and Theme.Bad or Theme.Accent
+            end)
+        end
+
+        function obj:Finish()
+            rows.Size = UDim2.new(1, -20, 0, layout.AbsoluteContentSize.Y)
+            card.Size = UDim2.new(1, -8, 0, 61 + layout.AbsoluteContentSize.Y)
+        end
+        return obj
+    end
+
+    return { CreateSection = section }
+end
+
+return Components
