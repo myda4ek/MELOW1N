@@ -73,7 +73,6 @@ local Config = {
     AimFOV = 130,
     AimSmoothness = 8,
     StickyTarget = true,
-    TeamCheck = true,
     VisibleCheck = true,
     TargetNPCs = true,
     TriggerBot = false,
@@ -868,7 +867,6 @@ end
 local combatA = CreateCard("COMBAT", 1, "AIM ASSIST", "TARGET ACQUISITION")
 AddToggle(combatA, "Enable aim assist", "AimAssist", false)
 AddToggle(combatA, "Sticky target", "StickyTarget", true)
-AddToggle(combatA, "Team check", "TeamCheck", true)
 AddToggle(combatA, "Visible check", "VisibleCheck", true)
 AddToggle(combatA, "Include NPCs", "TargetNPCs", true)
 AddSlider(combatA, "Aim FOV", "AimFOV", 25, 400, 130)
@@ -897,7 +895,6 @@ AddAction(combatC, "Reset aim settings", "RESET", function()
     Config.AimFOV = 130
     Config.AimSmoothness = 8
     Config.AimPart = "Head"
-    Config.TeamCheck = true
     Config.VisibleCheck = true
     Notify("Aim defaults restored", Theme.Accent)
 end)
@@ -1458,9 +1455,6 @@ local function GetValidModel(humanoid)
     if not model or not model:IsA("Model") or model == LocalPlayer.Character then return nil end
     local otherPlayer = Players:GetPlayerFromCharacter(model)
     if not otherPlayer and not Config.TargetNPCs then return nil end
-    if otherPlayer and Config.TeamCheck and LocalPlayer.Team and otherPlayer.Team == LocalPlayer.Team then
-        return nil
-    end
     return model, otherPlayer
 end
 
