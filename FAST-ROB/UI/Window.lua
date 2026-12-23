@@ -11,6 +11,8 @@ function Window.new(api, Components)
     local refreshers = api.Refreshers
     local currentTab, visible, unloaded = "COMBAT", true, false
     local dragging, dragStart, dragOrigin = false, nil, nil
+    local dragTarget
+    local dockDragging, dockDragStart, dockDragOrigin, dockTarget = false, nil, nil, nil
     local toastOrder = 0
 
     local function connect(signal, callback)
@@ -512,6 +514,158 @@ function Window.new(api, Components)
         TextColor3 = Theme.Soft,
     })
 
+    local dockShadow = U.New("Frame", gui, {
+        AnchorPoint = Vector2.new(0.5, 1),
+        Position = UDim2.new(0.5, 0, 1, 82),
+        Size = UDim2.fromOffset(438, 66),
+        BackgroundColor3 = Color3.new(0, 0, 0),
+        BackgroundTransparency = 0.4,
+        BorderSizePixel = 0,
+        Visible = false,
+        ZIndex = 69,
+    })
+    U.Corner(dockShadow, 17)
+
+    local miniDock = U.New("Frame", gui, {
+        AnchorPoint = Vector2.new(0.5, 1),
+        Position = UDim2.new(0.5, 0, 1, 82),
+        Size = UDim2.fromOffset(430, 58),
+        BackgroundColor3 = Theme.Panel,
+        BackgroundTransparency = 0.04,
+        BorderSizePixel = 0,
+        Visible = false,
+        ZIndex = 70,
+    })
+    U.Corner(miniDock, 15)
+    U.Gradient(miniDock, Theme.Panel, Theme.Panel2, 0)
+    local dockStroke = U.Stroke(miniDock, Theme.Accent, 0.28, 1.1)
+    local dockScale = U.New("UIScale", miniDock, { Scale = 0.92 })
+    local dockShadowScale = U.New("UIScale", dockShadow, { Scale = 0.92 })
+
+    local dockDragHandle = U.New("Frame", miniDock, {
+        Position = UDim2.fromOffset(9, 9),
+        Size = UDim2.fromOffset(38, 40),
+        BackgroundColor3 = Theme.Panel2,
+        BorderSizePixel = 0,
+        Active = true,
+        ZIndex = 73,
+    })
+    U.Corner(dockDragHandle, 11)
+    U.Gradient(dockDragHandle, Theme.Accent, Theme.Panel2, 45)
+    U.Stroke(dockDragHandle, Theme.Accent, 0.45, 1)
+    U.Label(dockDragHandle, {
+        Size = UDim2.fromScale(1, 1),
+        Text = "F",
+        Font = Enum.Font.GothamBlack,
+        TextSize = 20,
+        TextColor3 = Theme.Text,
+        TextXAlignment = Enum.TextXAlignment.Center,
+        ZIndex = 74,
+    })
+    U.Label(miniDock, {
+        Position = UDim2.fromOffset(55, 10),
+        Size = UDim2.fromOffset(88, 18),
+        Text = "FAST ROB",
+        Font = Enum.Font.GothamBlack,
+        TextSize = 11,
+        TextColor3 = Theme.Text,
+        ZIndex = 73,
+    })
+    U.Label(miniDock, {
+        Position = UDim2.fromOffset(56, 28),
+        Size = UDim2.fromOffset(88, 13),
+        Text = "QUICK PANEL",
+        Font = Enum.Font.Code,
+        TextSize = 7,
+        TextColor3 = Theme.Accent,
+        ZIndex = 73,
+    })
+
+    local dockControls = {}
+    local function refreshDock()
+        for key, control in pairs(dockControls) do
+            local enabled = Config[key] == true
+            control.Button.BackgroundColor3 = enabled and Theme.Accent or Theme.Panel2
+            control.Button.TextColor3 = enabled and Theme.Text or Theme.Soft
+            control.Stroke.Color = enabled and Theme.Accent or Theme.Border
+            control.Stroke.Transparency = enabled and 0.12 or 0.45
+        end
+        dockStroke.Color = Theme.Accent
+    end
+
+    local function addDockToggle(key, caption, x, width)
+        local button = U.Button(miniDock, {
+            Position = UDim2.fromOffset(x, 14),
+            Size = UDim2.fromOffset(width, 30),
+            BackgroundColor3 = Theme.Panel2,
+            BackgroundTransparency = 0,
+            Text = caption,
+            Font = Enum.Font.GothamBold,
+            TextSize = 8,
+            TextColor3 = Theme.Soft,
+            ZIndex = 73,
+        })
+        U.Corner(button, 8)
+        local stroke = U.Stroke(button, Theme.Border, 0.45, 1)
+        dockControls[key] = { Button = button, Stroke = stroke }
+        button.Activated:Connect(function()
+            Config[key] = not Config[key]
+            self:RefreshControls()
+            refreshDock()
+            self:Notify(caption .. (Config[key] and "  ON" or "  OFF"), Theme.Accent)
+        end)
+    end
+
+    addDockToggle("AimAssist", "AIM", 153, 48)
+    addDockToggle("PlayerESP", "ESP", 207, 48)
+    addDockToggle("Chams", "CHAMS", 261, 58)
+
+    local dockOpen = U.Button(miniDock, {
+        Position = UDim2.fromOffset(327, 14),
+        Size = UDim2.fromOffset(90, 30),
+        BackgroundColor3 = Theme.Accent,
+        Text = "OPEN  ↗",
+        Font = Enum.Font.GothamBold,
+        TextSize = 8,
+        TextColor3 = Theme.Text,
+        ZIndex = 73,
+    })
+    U.Corner(dockOpen, 8)
+    U.Stroke(dockOpen, Theme.Text, 0.78, 1)
+    dockOpen.Activated:Connect(function() self:SetVisible(true) end)
+
+    local function animateDock(state)
+        if state then
+            miniDock.Visible, dockShadow.Visible = true, true
+            miniDock.Position = UDim2.new(0.5, 0, 1, 82)
+            dockShadow.Position = miniDock.Position
+            dockScale.Scale, dockShadowScale.Scale = 0.92, 0.92
+            U.Tween(TweenService, miniDock, 0.32, {
+                Position = UDim2.new(0.5, 0, 1, -18),
+            }, Enum.EasingStyle.Quint)
+            U.Tween(TweenService, dockShadow, 0.32, {
+                Position = UDim2.new(0.5, 0, 1, -14),
+            }, Enum.EasingStyle.Quint)
+            U.Tween(TweenService, dockScale, 0.32, { Scale = 1 }, Enum.EasingStyle.Quint)
+            U.Tween(TweenService, dockShadowScale, 0.32, { Scale = 1 }, Enum.EasingStyle.Quint)
+            refreshDock()
+        else
+            U.Tween(TweenService, miniDock, 0.2, {
+                Position = UDim2.new(0.5, 0, 1, 82),
+            }, Enum.EasingStyle.Quint)
+            U.Tween(TweenService, dockShadow, 0.2, {
+                Position = UDim2.new(0.5, 0, 1, 86),
+            }, Enum.EasingStyle.Quint)
+            U.Tween(TweenService, dockScale, 0.2, { Scale = 0.92 }, Enum.EasingStyle.Quint)
+            U.Tween(TweenService, dockShadowScale, 0.2, { Scale = 0.92 }, Enum.EasingStyle.Quint)
+            task.delay(0.22, function()
+                if visible and not unloaded then
+                    miniDock.Visible, dockShadow.Visible = false, false
+                end
+            end)
+        end
+    end
+
     local crosshairLines = {}
     for i = 1, 4 do
         crosshairLines[i] = U.New("Frame", gui, {
@@ -531,6 +685,7 @@ function Window.new(api, Components)
     function self:SetVisible(state)
         visible = state == true
         if visible then
+            animateDock(false)
             window.Visible, shadow.Visible = true, true
             local targetScale = fitScale(Config.UIScale)
             windowScale.Scale = targetScale * 0.965
@@ -538,6 +693,7 @@ function Window.new(api, Components)
             U.Tween(TweenService, windowScale, 0.3, { Scale = targetScale }, Enum.EasingStyle.Quint)
             U.Tween(TweenService, shadowScale, 0.3, { Scale = targetScale }, Enum.EasingStyle.Quint)
         else
+            animateDock(true)
             U.Tween(TweenService, windowScale, 0.18, { Scale = fitScale(Config.UIScale) * 0.965 }, Enum.EasingStyle.Quint)
             U.Tween(TweenService, shadowScale, 0.18, { Scale = fitScale(Config.UIScale) * 0.965 }, Enum.EasingStyle.Quint)
             task.delay(0.15, function()
@@ -607,6 +763,17 @@ function Window.new(api, Components)
             dragging = true
             dragStart = input.Position
             dragOrigin = window.Position
+            dragTarget = window.Position
+        end
+    end)
+
+    connect(dockDragHandle.InputBegan, function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+            dockDragging = true
+            dockDragStart = input.Position
+            dockDragOrigin = miniDock.Position
+            dockTarget = miniDock.Position
         end
     end)
 
@@ -622,13 +789,24 @@ function Window.new(api, Components)
                 dragOrigin.X.Scale, dragOrigin.X.Offset + delta.X,
                 dragOrigin.Y.Scale, dragOrigin.Y.Offset + delta.Y
             )
-            window.Position, shadow.Position = position, position
+            dragTarget = position
+        end
+        if dockDragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch) then
+            local delta = input.Position - dockDragStart
+            local camera = Workspace.CurrentCamera
+            local viewport = camera and camera.ViewportSize or Vector2.new(1920, 1080)
+            local xLimit = math.max(0, viewport.X / 2 - 220)
+            local yOffset = math.clamp(dockDragOrigin.Y.Offset + delta.Y, -viewport.Y + 78, -8)
+            local xOffset = math.clamp(dockDragOrigin.X.Offset + delta.X, -xLimit, xLimit)
+            dockTarget = UDim2.new(0.5, xOffset, 1, yOffset)
         end
     end)
     connect(UIS.InputEnded, function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1
             or input.UserInputType == Enum.UserInputType.Touch then
             dragging = false
+            dockDragging = false
             api.ActiveSlider = nil
         end
     end)
@@ -686,7 +864,10 @@ function Window.new(api, Components)
         glow.BackgroundColor3 = Theme.Accent
         ambient.BackgroundColor3 = Theme.Accent
         profileStroke.Color = Theme.Border
+        dockStroke.Color = Theme.Accent
+        dockOpen.BackgroundColor3 = Theme.Accent
         watermarkEdge.BackgroundColor3 = Theme.Accent
+        refreshDock()
         for _, tab in pairs(tabs) do
             tab.Stroke.Color = Theme.Accent
         end
@@ -705,6 +886,15 @@ function Window.new(api, Components)
     local frameCount, elapsed = 0, 0
     connect(RunService.RenderStepped, function(dt)
         if unloaded then return end
+        local follow = 1 - math.exp(-22 * dt)
+        if dragging and dragTarget then
+            window.Position = window.Position:Lerp(dragTarget, follow)
+            shadow.Position = window.Position
+        end
+        if dockDragging and dockTarget and miniDock.Visible then
+            miniDock.Position = miniDock.Position:Lerp(dockTarget, follow)
+            dockShadow.Position = miniDock.Position
+        end
         frameCount, elapsed = frameCount + 1, elapsed + dt
         if elapsed >= 0.5 then
             watermarkText.Text = string.format("FAST ROB  •  UI  |  %d FPS", math.floor(frameCount / elapsed))
