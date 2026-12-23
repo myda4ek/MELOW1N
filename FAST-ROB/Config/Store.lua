@@ -199,7 +199,6 @@ return function(HttpService, executorEnv)
         name = cleanName(name)
         if name == "" then return false, "Enter a config name" end
         local path = configFolder .. "/" .. name .. ".json"
-        local removed = false
         local isfile = getFunction("isfile")
         local delfile = getFunction("delfile")
         if delfile then
@@ -210,11 +209,16 @@ return function(HttpService, executorEnv)
             end
             if exists then
                 local ok = pcall(delfile, path)
-                removed = ok
+                if not ok then return false, "Could not delete config file" end
             end
+            memory["named:" .. name] = nil
+            return true, "FILE"
         end
-        memory["named:" .. name] = nil
-        return removed or true, removed and "FILE" or "SESSION"
+        if memory["named:" .. name] then
+            memory["named:" .. name] = nil
+            return true, "SESSION"
+        end
+        return false, "This executor does not support deleting saved files"
     end
 
     function Store:Start(api)
