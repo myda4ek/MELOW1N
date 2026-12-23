@@ -356,6 +356,7 @@ function Window.new(api, Components)
             local active = tabName == name
             tab.Label.TextColor3 = active and Theme.Text or Theme.Muted
             tab.Icon.TextColor3 = active and Theme.Text or Theme.Accent
+            tab.Stroke.Transparency = active and 0.72 or 1
             if active then
                 pages[tabName].Root.Visible = true
                 pages[tabName].Root.Position = UDim2.fromOffset(9, 0)
@@ -660,10 +661,22 @@ function Window.new(api, Components)
 
     hideButton.Activated:Connect(function() self:SetVisible(false) end)
     closeButton.Activated:Connect(function() self:Unload() end)
-    hideButton.MouseEnter:Connect(function() hideButton.TextColor3 = Theme.Accent end)
-    hideButton.MouseLeave:Connect(function() hideButton.TextColor3 = Theme.Soft end)
-    closeButton.MouseEnter:Connect(function() closeButton.TextColor3 = Theme.Bad end)
-    closeButton.MouseLeave:Connect(function() closeButton.TextColor3 = Theme.Soft end)
+    hideButton.BackgroundColor3 = Theme.Panel2
+    hideButton.BackgroundTransparency = 1
+    closeButton.BackgroundColor3 = Theme.Panel2
+    closeButton.BackgroundTransparency = 1
+    hideButton.MouseEnter:Connect(function()
+        U.Tween(TweenService, hideButton, 0.16, { TextColor3 = Theme.Accent, BackgroundTransparency = 0.35 })
+    end)
+    hideButton.MouseLeave:Connect(function()
+        U.Tween(TweenService, hideButton, 0.16, { TextColor3 = Theme.Soft, BackgroundTransparency = 1 })
+    end)
+    closeButton.MouseEnter:Connect(function()
+        U.Tween(TweenService, closeButton, 0.16, { TextColor3 = Theme.Bad, BackgroundTransparency = 0.35 })
+    end)
+    closeButton.MouseLeave:Connect(function()
+        U.Tween(TweenService, closeButton, 0.16, { TextColor3 = Theme.Soft, BackgroundTransparency = 1 })
+    end)
 
     addThemeRefresh(function()
         windowStroke.Color = Theme.Accent
