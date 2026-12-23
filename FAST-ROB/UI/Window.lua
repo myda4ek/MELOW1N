@@ -539,7 +539,7 @@ function Window.new(api, Components)
     local dockShadow = U.New("Frame", gui, {
         AnchorPoint = Vector2.new(0.5, 0),
         Position = UDim2.new(0.5, 0, 0, -106),
-        Size = UDim2.fromOffset(428, 54),
+        Size = UDim2.fromOffset(468, 86),
         BackgroundColor3 = Color3.new(0, 0, 0),
         BackgroundTransparency = 0.34,
         BorderSizePixel = 0,
@@ -551,7 +551,7 @@ function Window.new(api, Components)
     local miniDock = U.New("Frame", gui, {
         AnchorPoint = Vector2.new(0.5, 0),
         Position = UDim2.new(0.5, 0, 0, -110),
-        Size = UDim2.fromOffset(420, 46),
+        Size = UDim2.fromOffset(460, 78),
         BackgroundColor3 = Color3.fromRGB(8, 7, 13),
         BackgroundTransparency = 0.02,
         BorderSizePixel = 0,
@@ -560,6 +560,14 @@ function Window.new(api, Components)
         ClipsDescendants = false,
     })
     U.Corner(miniDock, 13)
+    local socialDivider = U.New("Frame", miniDock, {
+        Position = UDim2.fromOffset(14, 47),
+        Size = UDim2.new(1, -28, 0, 1),
+        BackgroundColor3 = Theme.Border,
+        BackgroundTransparency = 0.18,
+        BorderSizePixel = 0,
+        ZIndex = 73,
+    })
     local dockGradient = U.Gradient(miniDock, Color3.fromRGB(5, 5, 9), Color3.fromRGB(32, 10, 58), 0)
     dockGradient.Color = ColorSequence.new({
         ColorSequenceKeypoint.new(0, Color3.fromRGB(5, 5, 9)),
@@ -591,8 +599,8 @@ function Window.new(api, Components)
 
     local socialBar = U.New("Frame", miniDock, {
         AnchorPoint = Vector2.new(0.5, 1),
-        Position = UDim2.new(0.5, 0, 0, -4),
-        Size = UDim2.fromOffset(320, 17),
+        Position = UDim2.new(0.5, 0, 1, -5),
+        Size = UDim2.fromOffset(360, 17),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ZIndex = 74,
@@ -613,13 +621,13 @@ function Window.new(api, Components)
 
     local socialTwitch = U.Button(socialBar, {
         Position = UDim2.fromOffset(0, 0),
-        Size = UDim2.fromOffset(142, 17),
+        Size = UDim2.fromOffset(160, 17),
         BackgroundTransparency = 1,
         Text = "TWITCH  /  defom1ne",
         Font = Enum.Font.GothamBold,
         TextSize = 8,
         TextColor3 = Color3.fromRGB(190, 145, 255),
-        TextXAlignment = Enum.TextXAlignment.Right,
+        TextXAlignment = Enum.TextXAlignment.Center,
         ZIndex = 75,
     })
     socialTwitch.Activated:Connect(function()
@@ -627,14 +635,14 @@ function Window.new(api, Components)
     end)
 
     local socialTelegram = U.Button(socialBar, {
-        Position = UDim2.fromOffset(155, 0),
-        Size = UDim2.fromOffset(165, 17),
+        Position = UDim2.fromOffset(175, 0),
+        Size = UDim2.fromOffset(185, 17),
         BackgroundTransparency = 1,
         Text = "TELEGRAM  /  defom1ne0",
         Font = Enum.Font.GothamBold,
         TextSize = 8,
         TextColor3 = Color3.fromRGB(130, 195, 235),
-        TextXAlignment = Enum.TextXAlignment.Left,
+        TextXAlignment = Enum.TextXAlignment.Center,
         ZIndex = 75,
     })
     socialTelegram.Activated:Connect(function()
@@ -721,7 +729,7 @@ function Window.new(api, Components)
 
     local dockOpen = U.Button(miniDock, {
         Position = UDim2.fromOffset(246, 7),
-        Size = UDim2.fromOffset(165, 32),
+        Size = UDim2.fromOffset(205, 32),
         BackgroundColor3 = Theme.Accent,
         Text = "OPEN MENU  ↗",
         Font = Enum.Font.GothamBold,
@@ -979,6 +987,7 @@ function Window.new(api, Components)
         profileStroke.Color = Theme.Border
         dockStroke.Color = Theme.Accent
         dockTopEdge.BackgroundColor3 = Theme.Accent
+        socialDivider.BackgroundColor3 = Theme.Border
         dockBrandCaption.TextColor3 = Theme.Accent
         fpsCapsule.BackgroundColor3 = Theme.Panel2
         socialTwitch.TextColor3 = Theme.Accent
