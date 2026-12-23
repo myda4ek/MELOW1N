@@ -24,14 +24,14 @@ return function(api, ui)
             ui:SetWatermarkEnabled(api.Config.WatermarkEnabled)
             ui:RefreshControls()
             if api.RefreshCameraFOV then api.RefreshCameraFOV() end
-            ui:Notify("Config loaded: " .. tostring(configName), api.Theme.Accent)
+            ui:Notify("Config loaded: " .. tostring(configNameInput.Text), api.Theme.Accent)
         else
             ui:Notify(tostring(result), api.Theme.Muted)
         end
     end)
     profiles:AddButton("Delete named config", "DELETE", function()
         local ok, mode = store:DeleteNamed(configNameInput.Text)
-        ui:Notify(ok and ("Deleted: " .. tostring(configName)) or tostring(mode), api.Theme.Muted)
+        ui:Notify(ok and ("Deleted: " .. tostring(configNameInput.Text)) or tostring(mode), api.Theme.Muted)
     end)
     profiles:Finish()
 
