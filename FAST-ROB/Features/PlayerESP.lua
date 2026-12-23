@@ -11,7 +11,12 @@ return function(api, ui)
     local screenGui = Instance.new("ScreenGui")
     screenGui.Name = "FASTROB_PLAYER_ESP"
     screenGui.ResetOnSpawn = false
+    -- Keep the ESP canvas aligned with WorldToViewportPoint's viewport origin.
     screenGui.IgnoreGuiInset = true
+    pcall(function()
+        screenGui.ScreenInsets = Enum.ScreenInsets.None
+        screenGui.ClipToDeviceSafeArea = false
+    end)
     screenGui.DisplayOrder = 998
     screenGui.Parent = playerGui
 
@@ -100,29 +105,41 @@ return function(api, ui)
 
     local function bounds(character, camera)
         local ok, cf, size = pcall(function()
-            local boxCF, boxSize = character:GetBoundingBox()
-            return boxCF, boxSize
+            return character:GetBoundingBox()
         end)
         if not ok or not cf or not size then return nil end
+
         local half = size * 0.5
         local minX, minY = math.huge, math.huge
         local maxX, maxY = -math.huge, -math.huge
+        local frontCorners = 0
+
         for x = -1, 1, 2 do
             for y = -1, 1, 2 do
                 for z = -1, 1, 2 do
-                    local world = cf:PointToWorldSpace(Vector3.new(half.X*x, half.Y*y, half.Z*z))
-                    local point = camera:WorldToViewportPoint(world)
-                    if point.Z <= 0 then return nil end
-                    minX, minY = math.min(minX, point.X), math.min(minY, point.Y)
-                    maxX, maxY = math.max(maxX, point.X), math.max(maxY, point.Y)
+                    local worldPoint = cf:PointToWorldSpace(Vector3.new(
+                        half.X * x,
+                        half.Y * y,
+                        half.Z * z
+                    ))
+                    local point = camera:WorldToViewportPoint(worldPoint)
+                    if point.Z > 0 then
+                        frontCorners = frontCorners + 1
+                        minX = math.min(minX, point.X)
+                        minY = math.min(minY, point.Y)
+                        maxX = math.max(maxX, point.X)
+                        maxY = math.max(maxY, point.Y)
+                    end
                 end
             end
         end
-        local viewport = camera.ViewportSize
-        if maxX < 0 or maxY < 0 or minX > viewport.X or minY > viewport.Y then return nil end
-        return minX, minY, maxX - minX, maxY - minY
-    end
 
+        if frontCorners == 0 then return nil end
+        local width = maxX - minX
+        local height = maxY - minY
+        if width < 2 or height < 2 then return nil end
+        return minX, minY, width, height
+    end
     local function updatePlayer(player, camera)
         if player == LocalPlayer then return end
         local data = tracked[player]
