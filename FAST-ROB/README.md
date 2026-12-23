@@ -25,7 +25,7 @@ MELOW1N/
     ├── Main.lua
     ├── Config/
     │   ├── Defaults.lua
-    │   └── Store.lua
+    │   ├── Store.lua
     │   └── Theme.lua
     ├── Core/
     │   ├── Components.lua
