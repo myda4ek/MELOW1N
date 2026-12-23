@@ -2,7 +2,7 @@
 
 Modular Roblox client UI and client-side features. Designed for controlled/private test experiences.
 
-## Interface 1.3.3
+## Interface 1.3.4
 - Premium dark-purple interface with responsive scaling, animated navigation, hover states and notifications.
 - Compact animated black-purple hotbar centered at the top when minimized.
 - Hotbar FPS display, OPEN MENU, and Twitch/Telegram links.
@@ -15,6 +15,7 @@ Modular Roblox client UI and client-side features. Designed for controlled/priva
 - RAGE: local spinbot.
 - VISUALS: player ESP, optional ESP team filter, boxes, names, distance, health bars and Chams.
 - WORLD: live camera FOV control plus a separate fixed third-person camera distance setting. Original camera values are restored when disabled or unloaded.
+- CONFIG: named JSON profiles with Save, Load and Delete actions; last-used settings are automatically saved and restored at startup.
 - Crosshair, watermark, dollar HUD, theme accents, UI scaling and unload.
 
 ## Repository structure
@@ -24,6 +25,7 @@ MELOW1N/
     ├── Main.lua
     ├── Config/
     │   ├── Defaults.lua
+    │   └── Store.lua
     │   └── Theme.lua
     ├── Core/
     │   ├── Components.lua
@@ -38,6 +40,7 @@ MELOW1N/
     │   └── fast_rob_hvh.lua
     ├── Pages/
     │   ├── Combat.lua
+    │   ├── Config.lua
     │   ├── Rage.lua
     │   ├── Settings.lua
     │   ├── Visuals.lua
