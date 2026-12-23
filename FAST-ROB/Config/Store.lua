@@ -107,8 +107,8 @@ return function(HttpService, executorEnv)
         local writefile = getFunction("writefile")
         if writefile then
             ensureFolders()
-            local ok = pcall(writefile, path, value)
-            if ok then
+            local ok, result = pcall(writefile, path, value)
+            if ok and result ~= false then
                 memory[memoryKey] = value
                 return true, "FILE"
             end
@@ -208,8 +208,8 @@ return function(HttpService, executorEnv)
                 exists = ok and value == true
             end
             if exists then
-                local ok = pcall(delfile, path)
-                if not ok then return false, "Could not delete config file" end
+                local ok, result = pcall(delfile, path)
+                if not ok or result == false then return false, "Could not delete config file" end
             end
             memory["named:" .. name] = nil
             return true, "FILE"
