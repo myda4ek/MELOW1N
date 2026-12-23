@@ -8,6 +8,8 @@ function Window.new(api, Components)
 
     local savedMouseIconEnabled, savedMouseBehavior
     local cursorOverrideActive = false
+    local cursorStepBound = false
+    local cursorStepName = "FASTROB_CURSOR_" .. tostring({})
     local function enableMenuCursor()
         if not cursorOverrideActive then
             savedMouseIconEnabled = UIS.MouseIconEnabled
@@ -860,6 +862,10 @@ function Window.new(api, Components)
             pcall(function() connection:Disconnect() end)
         end
         table.clear(connections)
+        if cursorStepBound then
+            pcall(function() RunService:UnbindFromRenderStep(cursorStepName) end)
+            cursorStepBound = false
+        end
         pcall(function() gradientTween:Cancel() end)
         pcall(function() gui:Destroy() end)
     end
@@ -994,6 +1000,29 @@ function Window.new(api, Components)
             for _, scroll in ipairs(page.Columns) do scroll.ScrollBarImageColor3 = Theme.Accent end
         end
     end)
+
+    local function maintainMenuCursor()
+        if unloaded or not visible or not cursorOverrideActive then return end
+        pcall(function()
+            if not UIS.MouseIconEnabled then
+                UIS.MouseIconEnabled = true
+            end
+            if UIS.MouseBehavior ~= Enum.MouseBehavior.Default then
+                UIS.MouseBehavior = Enum.MouseBehavior.Default
+            end
+        end)
+    end
+    local cursorBound = pcall(function()
+        RunService:BindToRenderStep(
+            cursorStepName,
+            Enum.RenderPriority.Last.Value,
+            maintainMenuCursor
+        )
+    end)
+    cursorStepBound = cursorBound
+    if not cursorBound then
+        connect(RunService.RenderStepped, maintainMenuCursor)
+    end
 
     local frameCount, elapsed = 0, 0
     connect(RunService.RenderStepped, function(dt)
