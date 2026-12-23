@@ -2,7 +2,7 @@
 
 Modular Roblox client UI and client-side features. Designed for controlled/private test experiences.
 
-## Interface 1.3.0
+## Interface 1.3.1
 - Larger 918×620 layout with a responsive UI scale.
 - Refined sidebar, status panel, gradient cards and brighter purple accents.
 - Smooth page transitions, hover states, notifications and slider motion.
@@ -14,7 +14,8 @@ Modular Roblox client UI and client-side features. Designed for controlled/priva
 
 ## Features
 - COMBAT: Aim Assist with configurable activation key, FOV, smoothness, target part, sticky target, team and visibility filters.
-- RAGE: third-person camera distance and local spinbot with cleanup; Silent Aim compatibility check (weapon-specific adapter and executor hooks required).
+- RAGE: local spinbot with cleanup and a Silent Aim compatibility check (weapon-specific adapter and executor hooks required).
+- WORLD: live camera FOV control that restores the previous camera FOV when disabled or unloaded.
 - Player ESP: boxes, names, distance, health bars and through-wall Highlight (Chams).
 - Purple premium window, animated navigation, hover feedback and notifications.
 - Crosshair, watermark, theme accents, UI scaling and unload.
