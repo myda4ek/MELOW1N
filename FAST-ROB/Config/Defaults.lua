@@ -1,31 +1,31 @@
--- FAST ROB | default client UI preferences
+-- FAST ROB | default client preferences
 return {
     MenuKey = Enum.KeyCode.Insert,
+    AimKey = Enum.KeyCode.LeftAlt,
+    AimPart = "Head",
     AccentName = "PURPLE",
     UIScale = 1,
     Notifications = true,
-    CrosshairEnabled = true,
-    CrosshairLength = 8,
-    CrosshairGap = 5,
-    WatermarkEnabled = true,
 
     AimAssist = false,
     StickyTarget = true,
     TeamCheck = true,
     VisibleCheck = true,
-    AimFOV = 120,
+    AimFOV = 130,
     AimSmoothness = 8,
-    AimPoint = "Head",
-    TriggerAssist = false,
-    TriggerDelay = 60,
 
     PlayerESP = false,
     Boxes = true,
     Names = true,
     HealthBar = true,
-    Skeleton = false,
+    Distance = true,
     Chams = false,
-    Tracers = false,
+    MaxDistance = 1500,
+
+    CrosshairEnabled = true,
+    CrosshairLength = 8,
+    CrosshairGap = 5,
+    WatermarkEnabled = true,
 
     Fullbright = false,
     RemoveFog = false,
