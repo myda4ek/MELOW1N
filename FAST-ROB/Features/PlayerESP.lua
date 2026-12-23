@@ -206,13 +206,26 @@ return function(api, ui)
             end
         end
 
-        local function scanAttributes(instance, bonus)
-            local ok, attributes = pcall(function()
-                return instance:GetAttributes()
+        local function scanAttributes(root, bonus)
+            local function scan(instance)
+                local ok, attributes = pcall(function()
+                    return instance:GetAttributes()
+                end)
+                if not ok or type(attributes) ~= "table" then return end
+                for name, value in pairs(attributes) do
+                    consider(value, name, bonus)
+                end
+            end
+
+            if not root then return end
+            scan(root)
+            local ok, descendants = pcall(function()
+                return root:GetDescendants()
             end)
-            if not ok or type(attributes) ~= "table" then return end
-            for name, value in pairs(attributes) do
-                consider(value, name, bonus)
+            if ok then
+                for _, item in ipairs(descendants) do
+                    scan(item)
+                end
             end
         end
 
