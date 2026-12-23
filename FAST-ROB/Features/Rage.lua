@@ -1,15 +1,11 @@
--- FAST ROB | advanced character and camera controls
+-- FAST ROB | spinbot and Silent Aim capability check
 return function(api, ui)
     local LocalPlayer = api.Services.LocalPlayer
     local RunService = api.Services.RunService
     local Config = api.Config
 
-    local cameraSaved = nil
-    local cameraActive = false
-    local cameraTimer = 0
-
-    local spinHumanoid = nil
-    local savedAutoRotate = nil
+    local spinHumanoid
+    local savedAutoRotate
     local spinAngle = 0
 
     local function getExecutorEnv()
@@ -27,39 +23,6 @@ return function(api, ui)
         local hookMeta = env.hookmetamethod or hookmetamethod
         local getNamecall = env.getnamecallmethod or getnamecallmethod
         return type(hookMeta) == "function" and type(getNamecall) == "function"
-    end
-
-    local function restoreCamera()
-        if not cameraActive or not cameraSaved then return end
-        pcall(function()
-            LocalPlayer.CameraMode = cameraSaved.CameraMode
-            LocalPlayer.CameraMinZoomDistance = cameraSaved.MinZoom
-            LocalPlayer.CameraMaxZoomDistance = cameraSaved.MaxZoom
-        end)
-        cameraSaved = nil
-        cameraActive = false
-    end
-
-    local function applyCamera()
-        if not cameraActive then
-            local ok, snapshot = pcall(function()
-                return {
-                    CameraMode = LocalPlayer.CameraMode,
-                    MinZoom = LocalPlayer.CameraMinZoomDistance,
-                    MaxZoom = LocalPlayer.CameraMaxZoomDistance,
-                }
-            end)
-            if not ok then return end
-            cameraSaved = snapshot
-            cameraActive = true
-        end
-
-        local distance = math.clamp(tonumber(Config.ThirdPersonDistance) or 16, 8, 32)
-        pcall(function()
-            LocalPlayer.CameraMode = Enum.CameraMode.Classic
-            LocalPlayer.CameraMinZoomDistance = 5
-            LocalPlayer.CameraMaxZoomDistance = distance
-        end)
     end
 
     local function stopSpin()
@@ -101,18 +64,6 @@ return function(api, ui)
 
     local render = RunService.RenderStepped:Connect(function(dt)
         if not api.Alive then return end
-
-        if Config.ThirdPersonEnabled then
-            cameraTimer = cameraTimer + dt
-            if not cameraActive or cameraTimer >= 0.25 then
-                cameraTimer = 0
-                applyCamera()
-            end
-        else
-            cameraTimer = 0
-            restoreCamera()
-        end
-
         if Config.SpinbotEnabled and not ui:IsVisible() then
             updateSpin(dt)
         else
@@ -122,7 +73,6 @@ return function(api, ui)
 
     table.insert(api.Cleanups, function()
         render:Disconnect()
-        restoreCamera()
         stopSpin()
         api.CheckSilentAimHooks = nil
     end)
