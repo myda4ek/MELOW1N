@@ -1,6 +1,6 @@
 -- FAST ROB | default client preferences
 return {
-    MenuKey = Enum.KeyCode.Insert,
+    MenuKey = Enum.KeyCode.RightShift,
     AimKey = Enum.UserInputType.MouseButton2,
     AimPart = "Head",
     AccentName = "PURPLE",
