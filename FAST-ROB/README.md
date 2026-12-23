@@ -2,7 +2,7 @@
 
 Modular Roblox client UI and client-side features. Designed for controlled/private test experiences.
 
-## Interface 1.3.8
+## Interface 1.3.9
 - Premium dark-purple interface with responsive scaling, animated navigation, hover states and notifications.
 - Compact animated black-purple hotbar centered at the top when minimized.
 - Hotbar FPS display, OPEN MENU, and Twitch/Telegram links.
@@ -13,9 +13,10 @@ Modular Roblox client UI and client-side features. Designed for controlled/priva
 ## Features
 - COMBAT: camera Aimbot with activation key, FOV, 0–100 smoothness, target part, sticky target and visibility check. No Team Check in Aimbot.
 - RAGE: local spinbot.
-- VISUALS: player ESP for all players, with viewport-aligned boxes, names, replicated player cash labels, distance, health bars and Chams.
+- VISUALS: player ESP for all players, with viewport-aligned boxes, names, replicated player cash labels (20-second refresh), distance, health bars and Chams.
 - WORLD: live camera FOV control. Original camera FOV is restored when disabled or unloaded.
 - CONFIG: named JSON profiles with Save, Load and Delete actions; last-used settings are automatically saved and restored at startup.
+- Money HUD scans for your balance on enable and then every 20 seconds; manual rescan remains available.
 - Crosshair, watermark, dollar HUD, theme accents, UI scaling and unload.
 
 ## Repository structure
