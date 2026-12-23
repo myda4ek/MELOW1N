@@ -15,7 +15,7 @@ if not player then error("FAST ROB: LocalPlayer unavailable") end
 if type(loadstring) ~= "function" then error("FAST ROB: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.2.11"
+local REVISION = "1.3.0"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
@@ -70,6 +70,7 @@ local ui = WindowFactory.new(api, components)
 
 local pages = {
     "Pages/Combat.lua",
+    "Pages/Rage.lua",
     "Pages/Visuals.lua",
     "Pages/World.lua",
     "Pages/Settings.lua",
@@ -88,6 +89,7 @@ end
 
 local features = {
     "Features/AimAssist.lua",
+    "Features/Rage.lua",
     "Features/PlayerESP.lua",
     "Features/MoneyHUD.lua",
 }
