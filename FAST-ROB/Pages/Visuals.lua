@@ -2,6 +2,7 @@
 return function(api, ui)
     local esp = ui:CreateSection("VISUALS", 1, "PLAYER ESP", "CLIENT-SIDE PLAYER VISUALS")
     esp:AddToggle("Enable player ESP", "PlayerESP", false)
+    esp:AddToggle("Team filter (ESP)", "ESPTeamCheck", true)
     esp:AddToggle("Bounding boxes", "Boxes", true)
     esp:AddToggle("Player names", "Names", true)
     esp:AddToggle("Distance", "Distance", true)
