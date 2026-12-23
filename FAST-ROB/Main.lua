@@ -15,7 +15,7 @@ if not player then error("FAST ROB: LocalPlayer unavailable") end
 if type(loadstring) ~= "function" then error("FAST ROB: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.1.1"
+local REVISION = "1.1.2"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
