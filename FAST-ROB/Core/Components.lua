@@ -133,7 +133,7 @@ function Components.new(api)
                 Size = UDim2.new(1, -65, 0, 17),
                 Text = labelText,
                 TextSize = 10,
-                TextColor3 = Theme.Soft,
+                TextColor3 = Theme.Text,
             })
             local valueText = U.Label(r, {
                 AnchorPoint = Vector2.new(1, 0),
@@ -148,7 +148,8 @@ function Components.new(api)
             local rail = U.New("Frame", r, {
                 Position = UDim2.fromOffset(2, 31),
                 Size = UDim2.new(1, -4, 0, 4),
-                BackgroundColor3 = Theme.Panel2,
+                BackgroundColor3 = Theme.Accent,
+                BackgroundTransparency = 0.82,
                 BorderSizePixel = 0,
             })
             U.Corner(rail, 4)
@@ -166,7 +167,7 @@ function Components.new(api)
                 BorderSizePixel = 0,
             })
             U.Corner(knob, 8)
-            U.Stroke(knob, Theme.Accent, 0, 1)
+            local knobStroke = U.Stroke(knob, Theme.Accent, 0, 1)
             local hitbox = U.Button(r, {
                 Position = UDim2.fromOffset(0, 22),
                 Size = UDim2.new(1, 0, 0, 20),
@@ -180,6 +181,7 @@ function Components.new(api)
                 knob.Position = UDim2.fromScale(alpha, 0.5)
                 valueText.Text = step < 1 and string.format("%.2f", Config[key]) or tostring(Config[key])
                 valueText.TextColor3 = Theme.Accent
+                label.TextColor3 = Theme.Text
             end
             local function setFromX(x)
                 local width = math.max(rail.AbsoluteSize.X, 1)
@@ -204,6 +206,8 @@ function Components.new(api)
             registerRefresh(refresh)
             Theme:Subscribe(function()
                 fill.BackgroundColor3 = Theme.Accent
+                rail.BackgroundColor3 = Theme.Accent
+                knobStroke.Color = Theme.Accent
                 refresh()
             end)
             refresh()
