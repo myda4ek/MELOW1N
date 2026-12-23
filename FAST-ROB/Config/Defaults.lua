@@ -21,6 +21,7 @@ return {
     ESPTeamCheck = true,
     Boxes = true,
     Names = true,
+    PlayerMoneyESP = true,
     HealthBar = true,
     Distance = true,
     Chams = false,
