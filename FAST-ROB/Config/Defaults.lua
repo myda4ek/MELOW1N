@@ -1,0 +1,38 @@
+-- FAST ROB | default client UI preferences
+return {
+    MenuKey = Enum.KeyCode.Insert,
+    AccentName = "PURPLE",
+    UIScale = 1,
+    Notifications = true,
+    CrosshairEnabled = true,
+    CrosshairLength = 8,
+    CrosshairGap = 5,
+    WatermarkEnabled = true,
+
+    AimAssist = false,
+    StickyTarget = true,
+    TeamCheck = true,
+    VisibleCheck = true,
+    AimFOV = 120,
+    AimSmoothness = 8,
+    AimPoint = "Head",
+    TriggerAssist = false,
+    TriggerDelay = 60,
+
+    PlayerESP = false,
+    Boxes = true,
+    Names = true,
+    HealthBar = true,
+    Skeleton = false,
+    Chams = false,
+    Tracers = false,
+
+    Fullbright = false,
+    RemoveFog = false,
+    CustomFOV = false,
+    CameraFOV = 90,
+    CustomSpeed = false,
+    WalkSpeed = 32,
+    CustomJump = false,
+    JumpPower = 80,
+}
