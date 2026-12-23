@@ -2,6 +2,11 @@
 
 Modular Roblox client UI and client-side features. Designed for controlled/private test experiences.
 
+## Interface 1.2.1
+- Larger 918×620 layout with a responsive UI scale.
+- Refined sidebar, status panel, gradient cards and brighter purple accents.
+- Smooth page transitions, hover states, notifications and slider motion.
+
 ## Features
 - Aim assist: configurable activation key, FOV, smoothness, target part, sticky target, team and visibility filters.
 - Player ESP: boxes, names, distance, health bars and through-wall Highlight (Chams).
