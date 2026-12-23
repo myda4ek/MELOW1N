@@ -1,6 +1,16 @@
--- Safe local HUD preferences and crosshair preview.
+-- FAST ROB | player ESP, chams and local HUD
 return function(api, ui)
-    local hud = ui:CreateSection("VISUALS", 1, "HUD OVERLAY", "LOCAL DISPLAY ELEMENTS")
+    local esp = ui:CreateSection("VISUALS", 1, "PLAYER ESP / WALLHACK", "CLIENT-SIDE PLAYER VISUALS")
+    esp:AddToggle("Enable player ESP", "PlayerESP", false)
+    esp:AddToggle("Bounding boxes", "Boxes", true)
+    esp:AddToggle("Player names", "Names", true)
+    esp:AddToggle("Distance", "Distance", true)
+    esp:AddToggle("Health bar", "HealthBar", true)
+    esp:AddToggle("Chams / through-wall highlight", "Chams", false)
+    esp:AddSlider("Max distance", "MaxDistance", 100, 5000, 1500, 50)
+    esp:Finish()
+
+    local hud = ui:CreateSection("VISUALS", 2, "SCREEN HUD", "LOCAL DISPLAY ELEMENTS")
     hud:AddToggle("Center crosshair", "CrosshairEnabled", true, function(value)
         ui:SetCrosshairEnabled(value)
     end)
@@ -15,7 +25,7 @@ return function(api, ui)
     end)
     hud:Finish()
 
-    local preview = ui:CreateSection("VISUALS", 2, "VISUAL PREVIEW", "CLIENT HUD ONLY")
+    local preview = ui:CreateSection("VISUALS", 2, "PREVIEW", "LOCAL HUD")
     preview:AddButton("Show crosshair", "SHOW", function()
         api.Config.CrosshairEnabled = true
         ui:SetCrosshairEnabled(true)
