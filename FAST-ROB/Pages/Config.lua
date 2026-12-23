@@ -4,11 +4,11 @@ return function(api, ui)
     local configName = store.SelectedName or "default"
 
     local profiles = ui:CreateSection("CONFIG", 1, "CONFIGURATION FILES", "SAVE / LOAD NAMED PROFILES")
-    profiles:AddTextbox("Config name", configName, "e.g. legit, rage, default", function(value)
+    local configNameInput = profiles:AddTextbox("Config name", configName, "e.g. legit, rage, default", function(value)
         configName = value
     end)
     profiles:AddButton("Save current config", "SAVE", function()
-        local ok, mode = store:SaveNamed(api.Config, configName)
+        local ok, mode = store:SaveNamed(api.Config, configNameInput.Text)
         if ok then
             ui:Notify("Config saved: " .. tostring(store.SelectedName) .. (mode == "FILE" and "  /  DISK" or "  /  SESSION"), api.Theme.Accent)
         else
@@ -16,7 +16,7 @@ return function(api, ui)
         end
     end)
     profiles:AddButton("Load config", "LOAD", function()
-        local ok, result = store:LoadNamed(api.Config, api.Defaults, configName)
+        local ok, result = store:LoadNamed(api.Config, api.Defaults, configNameInput.Text)
         if ok then
             if api.Theme.SetAccent then api.Theme:SetAccent(api.Config.AccentName) end
             ui:SetScale(api.Config.UIScale)
@@ -30,7 +30,7 @@ return function(api, ui)
         end
     end)
     profiles:AddButton("Delete named config", "DELETE", function()
-        local ok, mode = store:DeleteNamed(configName)
+        local ok, mode = store:DeleteNamed(configNameInput.Text)
         ui:Notify(ok and ("Deleted: " .. tostring(configName)) or tostring(mode), api.Theme.Muted)
     end)
     profiles:Finish()
