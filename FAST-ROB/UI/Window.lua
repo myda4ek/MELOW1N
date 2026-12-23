@@ -5,6 +5,26 @@ function Window.new(api, Components)
     local U, Theme, Config = api.Utils, api.Theme, api.Config
     local S, TweenService = api.Services, api.Services.TweenService
     local UIS, RunService = S.UserInputService, S.RunService
+
+    local savedMouseIconEnabled, savedMouseBehavior
+    local cursorOverrideActive = false
+    local function enableMenuCursor()
+        if not cursorOverrideActive then
+            savedMouseIconEnabled = UIS.MouseIconEnabled
+            savedMouseBehavior = UIS.MouseBehavior
+            cursorOverrideActive = true
+        end
+        UIS.MouseIconEnabled = true
+        UIS.MouseBehavior = Enum.MouseBehavior.Default
+    end
+    local function restoreGameCursor()
+        if not cursorOverrideActive then return end
+        pcall(function()
+            UIS.MouseIconEnabled = savedMouseIconEnabled
+            UIS.MouseBehavior = savedMouseBehavior
+        end)
+        cursorOverrideActive = false
+    end
     local Workspace, Player = S.Workspace, S.LocalPlayer
     local self = {}
     local pages, tabs, connections = {}, {}, {}
@@ -762,6 +782,7 @@ function Window.new(api, Components)
     function self:SetVisible(state)
         visible = state == true
         if visible then
+            enableMenuCursor()
             dragging, dockDragging = false, false
             dragTarget, dockTarget = nil, nil
             animateDock(false)
@@ -773,6 +794,7 @@ function Window.new(api, Components)
             U.Tween(TweenService, windowScale, 0.3, { Scale = targetScale }, Enum.EasingStyle.Quint)
             U.Tween(TweenService, shadowScale, 0.3, { Scale = targetScale }, Enum.EasingStyle.Quint)
         else
+            restoreGameCursor()
             dragging, dockDragging = false, false
             dragTarget, dockTarget = nil, nil
             animateDock(true)
@@ -830,6 +852,7 @@ function Window.new(api, Components)
     function self:Unload()
         if unloaded then return end
         unloaded = true
+        restoreGameCursor()
         api.Alive = false
         for _, cleanup in ipairs(api.Cleanups or {}) do pcall(cleanup) end
         if api.Cleanups then table.clear(api.Cleanups) end
@@ -916,7 +939,7 @@ function Window.new(api, Components)
                 return
             end
         end
-        if not processed and input.KeyCode == Config.MenuKey then
+        if input.KeyCode == Config.MenuKey and not UIS:GetFocusedTextBox() then
             self:SetVisible(not visible)
         end
     end)
