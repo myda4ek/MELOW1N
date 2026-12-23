@@ -41,4 +41,4 @@ MELOW1N/
 loadstring(game:HttpGet("https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB/Main.lua"))()
 ```
 
-Menu key: `INSERT`. Aim activation key defaults to `LEFT ALT`; change it using the Aim key control in COMBAT.
+Menu key: `INSERT`. Aim activation key defaults to `RMB` (hold right mouse button). Change it using the Aim key control in COMBAT.
