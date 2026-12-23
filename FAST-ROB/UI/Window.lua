@@ -799,7 +799,7 @@ function Window.new(api, Components)
 
     function self:SetWatermarkEnabled(value)
         Config.WatermarkEnabled = value == true
-        watermark.Visible = Config.WatermarkEnabled
+        watermark.Visible = Config.WatermarkEnabled and visible
     end
 
     function self:CreateSection(pageName, column, title, subtitle)
@@ -833,6 +833,7 @@ function Window.new(api, Components)
             pcall(function() connection:Disconnect() end)
         end
         table.clear(connections)
+        pcall(function() gradientTween:Cancel() end)
         pcall(function() gui:Destroy() end)
     end
 
