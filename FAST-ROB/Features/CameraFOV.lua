@@ -1,4 +1,6 @@
--- FAST ROB | live camera FieldOfView controller
+-- FAST ROB | camera FOV override
+-- Runs immediately after the default Roblox camera update so game camera scripts
+-- cannot overwrite the selected FOV later in the same frame.
 return function(api)
     local RunService = api.Services.RunService
     local Workspace = api.Services.Workspace
@@ -6,7 +8,8 @@ return function(api)
 
     local activeCamera
     local originalFOV
-    local appliedFOV
+    local isApplied = false
+    local bindName = "FASTROB_CUSTOM_CAMERA_FOV"
 
     local function restore()
         if activeCamera and originalFOV then
@@ -16,38 +19,65 @@ return function(api)
         end
         activeCamera = nil
         originalFOV = nil
-        appliedFOV = nil
+        isApplied = false
     end
 
     local function apply()
+        if not api.Alive or not Config.CustomFOV then
+            if isApplied then restore() end
+            return
+        end
+
         local camera = Workspace.CurrentCamera
         if not camera then return end
 
         if camera ~= activeCamera then
             restore()
             activeCamera = camera
-            originalFOV = camera.FieldOfView
-            appliedFOV = nil
+            local ok, value = pcall(function()
+                return camera.FieldOfView
+            end)
+            if not ok then
+                activeCamera = nil
+                return
+            end
+            originalFOV = value
         end
 
         local target = math.clamp(tonumber(Config.CameraFOV) or 90, 40, 120)
-        if appliedFOV ~= target or math.abs(camera.FieldOfView - target) > 0.05 then
-            camera.FieldOfView = target
-            appliedFOV = target
-        end
+        local ok = pcall(function()
+            if math.abs(camera.FieldOfView - target) > 0.01 then
+                camera.FieldOfView = target
+            end
+        end)
+        isApplied = ok
     end
 
-    local render = RunService.RenderStepped:Connect(function()
-        if not api.Alive then return end
-        if Config.CustomFOV then
-            apply()
-        else
-            restore()
-        end
+    local bound = pcall(function()
+        RunService:BindToRenderStep(
+            bindName,
+            Enum.RenderPriority.Camera.Value + 1,
+            apply
+        )
     end)
 
+    local fallback
+    if not bound then
+        fallback = RunService.RenderStepped:Connect(apply)
+    end
+
+    api.RefreshCameraFOV = apply
+    api.RestoreCameraFOV = restore
+
     table.insert(api.Cleanups, function()
-        render:Disconnect()
+        if bound then
+            pcall(function()
+                RunService:UnbindFromRenderStep(bindName)
+            end)
+        end
+        if fallback then fallback:Disconnect() end
         restore()
+        api.RefreshCameraFOV = nil
+        api.RestoreCameraFOV = nil
     end)
 end
