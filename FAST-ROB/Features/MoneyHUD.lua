@@ -1,6 +1,5 @@
 -- FAST ROB | local dollar balance HUD
 return function(api, ui)
-    local RunService = api.Services.RunService
     local LocalPlayer = api.Services.LocalPlayer
     local U, Theme, Config = api.Utils, api.Theme, api.Config
 
@@ -234,19 +233,20 @@ return function(api, ui)
         if enabled then updateDisplay() end
     end)
 
-    local elapsed = 1
-    local render = RunService.RenderStepped:Connect(function(dt)
-        if not api.Alive or not enabled then return end
-        elapsed = elapsed + dt
-        if elapsed >= 0.75 then
-            elapsed = 0
-            updateDisplay()
+    setEnabled(enabled)
+
+    local polling = true
+    task.spawn(function()
+        while polling and api.Alive do
+            task.wait(20)
+            if polling and api.Alive and enabled then
+                updateDisplay()
+            end
         end
     end)
 
-    setEnabled(enabled)
     table.insert(api.Cleanups, function()
-        render:Disconnect()
+        polling = false
         screenGui:Destroy()
         api.SetMoneyHUD = nil
         api.RefreshMoneyHUD = nil
