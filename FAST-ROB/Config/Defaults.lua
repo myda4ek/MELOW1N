@@ -14,9 +14,6 @@ return {
     AimFOV = 130,
     AimSmoothness = 35,
 
-    SpinbotEnabled = false,
-    SpinbotSpeed = 720,
-
     PlayerESP = false,
     Boxes = true,
     Names = true,
