@@ -256,7 +256,7 @@ function Window.new(api, Components)
         for tabName, tab in pairs(tabs) do
             local active = tabName == name
             tab.Label.TextColor3 = active and Theme.Text or Theme.Muted
-            tab.Icon.TextColor3 = active and Theme.Accent or Theme.Muted
+            tab.Icon.TextColor3 = active and Theme.Text or Theme.Accent
             pages[tabName].Root.Visible = active
         end
         if tabs[name] then
@@ -280,7 +280,7 @@ function Window.new(api, Components)
             Text = icons[index],
             Font = Enum.Font.GothamBold,
             TextSize = 15,
-            TextColor3 = Theme.Muted,
+            TextColor3 = Theme.Accent,
             ZIndex = 7,
         })
         local label = U.Label(button, {
@@ -297,13 +297,13 @@ function Window.new(api, Components)
         button.MouseEnter:Connect(function()
             if currentTab ~= name then
                 label.TextColor3 = Theme.Soft
-                icon.TextColor3 = Theme.Soft
+                icon.TextColor3 = Theme.Text
             end
         end)
         button.MouseLeave:Connect(function()
             if currentTab ~= name then
                 label.TextColor3 = Theme.Muted
-                icon.TextColor3 = Theme.Muted
+                icon.TextColor3 = Theme.Accent
             end
         end)
     end
@@ -405,6 +405,10 @@ function Window.new(api, Components)
         U.Corner(crosshairLines[i], 2)
     end
 
+    function self:IsVisible()
+        return visible
+    end
+
     function self:SetVisible(state)
         visible = state == true
         if visible then
@@ -467,6 +471,8 @@ function Window.new(api, Components)
         if unloaded then return end
         unloaded = true
         api.Alive = false
+        for _, cleanup in ipairs(api.Cleanups or {}) do pcall(cleanup) end
+        if api.Cleanups then table.clear(api.Cleanups) end
         for _, connection in ipairs(connections) do
             pcall(function() connection:Disconnect() end)
         end
@@ -543,7 +549,7 @@ function Window.new(api, Components)
         for name, tab in pairs(tabs) do
             local active = name == currentTab
             tab.Label.TextColor3 = active and Theme.Text or Theme.Muted
-            tab.Icon.TextColor3 = active and Theme.Accent or Theme.Muted
+            tab.Icon.TextColor3 = active and Theme.Text or Theme.Accent
         end
         for _, page in pairs(pages) do
             for _, scroll in ipairs(page.Columns) do scroll.ScrollBarImageColor3 = Theme.Accent end
