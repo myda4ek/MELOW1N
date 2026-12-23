@@ -138,7 +138,7 @@ return function(api, ui)
             return
         end
 
-        local sameTeam = Config.TeamCheck and LocalPlayer.Team and player.Team == LocalPlayer.Team
+        local sameTeam = Config.ESPTeamCheck and LocalPlayer.Team and player.Team == LocalPlayer.Team
         local distanceFromCamera = (root.Position - camera.CFrame.Position).Magnitude
         local inRange = distanceFromCamera <= (tonumber(Config.MaxDistance) or 1500)
         local menuVisible = ui:IsVisible()
