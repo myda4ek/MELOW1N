@@ -18,7 +18,6 @@ return {
     SpinbotSpeed = 720,
 
     PlayerESP = false,
-    ESPTeamCheck = true,
     Boxes = true,
     Names = true,
     PlayerMoneyESP = true,
