@@ -685,6 +685,8 @@ function Window.new(api, Components)
     function self:SetVisible(state)
         visible = state == true
         if visible then
+            dragging, dockDragging = false, false
+            dragTarget, dockTarget = nil, nil
             animateDock(false)
             window.Visible, shadow.Visible = true, true
             local targetScale = fitScale(Config.UIScale)
@@ -693,6 +695,8 @@ function Window.new(api, Components)
             U.Tween(TweenService, windowScale, 0.3, { Scale = targetScale }, Enum.EasingStyle.Quint)
             U.Tween(TweenService, shadowScale, 0.3, { Scale = targetScale }, Enum.EasingStyle.Quint)
         else
+            dragging, dockDragging = false, false
+            dragTarget, dockTarget = nil, nil
             animateDock(true)
             U.Tween(TweenService, windowScale, 0.18, { Scale = fitScale(Config.UIScale) * 0.965 }, Enum.EasingStyle.Quint)
             U.Tween(TweenService, shadowScale, 0.18, { Scale = fitScale(Config.UIScale) * 0.965 }, Enum.EasingStyle.Quint)
@@ -887,13 +891,26 @@ function Window.new(api, Components)
     connect(RunService.RenderStepped, function(dt)
         if unloaded then return end
         local follow = 1 - math.exp(-22 * dt)
-        if dragging and dragTarget then
+        if dragTarget and window.Visible then
             window.Position = window.Position:Lerp(dragTarget, follow)
             shadow.Position = window.Position
+            if not dragging
+                and math.abs(window.Position.X.Offset - dragTarget.X.Offset) < 0.5
+                and math.abs(window.Position.Y.Offset - dragTarget.Y.Offset) < 0.5 then
+                window.Position, shadow.Position = dragTarget, dragTarget
+                dragTarget = nil
+            end
         end
-        if dockDragging and dockTarget and miniDock.Visible then
+        if dockTarget and miniDock.Visible then
             miniDock.Position = miniDock.Position:Lerp(dockTarget, follow)
             dockShadow.Position = miniDock.Position
+            if not dockDragging
+                and math.abs(miniDock.Position.X.Offset - dockTarget.X.Offset) < 0.5
+                and math.abs(miniDock.Position.Y.Offset - dockTarget.Y.Offset) < 0.5 then
+                miniDock.Position = dockTarget
+                dockShadow.Position = dockTarget
+                dockTarget = nil
+            end
         end
         frameCount, elapsed = frameCount + 1, elapsed + dt
         if elapsed >= 0.5 then
