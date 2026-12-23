@@ -2,7 +2,7 @@
 
 Modular Roblox client UI and client-side features. Designed for controlled/private test experiences.
 
-## Interface 1.2.8
+## Interface 1.2.9
 - Larger 918×620 layout with a responsive UI scale.
 - Refined sidebar, status panel, gradient cards and brighter purple accents.
 - Smooth page transitions, hover states, notifications and slider motion.
@@ -51,4 +51,4 @@ MELOW1N/
 loadstring(game:HttpGet("https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB/Main.lua"))()
 ```
 
-Menu key: `INSERT`. Aim activation key defaults to `RMB` (hold right mouse button). Change it using the Aim key control in COMBAT.
+Menu key: `RIGHT SHIFT`. Opening the menu reveals the mouse cursor; minimizing restores the previous game mouse state. Aim activation key defaults to `RMB` (hold right mouse button). Change it using the Aim key control in COMBAT.
