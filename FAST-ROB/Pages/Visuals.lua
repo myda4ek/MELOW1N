@@ -1,6 +1,6 @@
 -- FAST ROB | player ESP, chams and local HUD
 return function(api, ui)
-    local esp = ui:CreateSection("VISUALS", 1, "PLAYER ESP / WALLHACK", "CLIENT-SIDE PLAYER VISUALS")
+    local esp = ui:CreateSection("VISUALS", 1, "PLAYER ESP", "CLIENT-SIDE PLAYER VISUALS")
     esp:AddToggle("Enable player ESP", "PlayerESP", false)
     esp:AddToggle("Bounding boxes", "Boxes", true)
     esp:AddToggle("Player names", "Names", true)
@@ -24,6 +24,19 @@ return function(api, ui)
         ui:SetWatermarkEnabled(value)
     end)
     hud:Finish()
+
+    local wallet = ui:CreateSection("VISUALS", 1, "WALLET DISPLAY", "YOUR IN-GAME DOLLAR BALANCE")
+    wallet:AddToggle("Dollar counter", "MoneyHUD", false, function(value)
+        if api.SetMoneyHUD then api.SetMoneyHUD(value) end
+    end)
+    wallet:AddButton("Rescan money source", "SCAN", function()
+        if api.RefreshMoneyHUD then
+            api.RefreshMoneyHUD()
+        else
+            ui:Notify("Money HUD is not ready", api.Theme.Muted)
+        end
+    end)
+    wallet:Finish()
 
     local preview = ui:CreateSection("VISUALS", 2, "PREVIEW", "LOCAL HUD")
     preview:AddButton("Show crosshair", "SHOW", function()
