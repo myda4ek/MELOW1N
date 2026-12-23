@@ -9,6 +9,30 @@ return function(api, ui)
     local Config = api.Config
 
     local lockedPlayer
+    local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+    local ringGui = Instance.new("ScreenGui")
+    ringGui.Name = "FASTROB_AIM_FOV"
+    ringGui.ResetOnSpawn = false
+    ringGui.IgnoreGuiInset = true
+    ringGui.DisplayOrder = 997
+    ringGui.Parent = playerGui
+
+    local ring = Instance.new("Frame")
+    ring.Name = "FOVCircle"
+    ring.AnchorPoint = Vector2.new(0.5, 0.5)
+    ring.BackgroundTransparency = 1
+    ring.BorderSizePixel = 0
+    ring.Visible = false
+    ring.Parent = ringGui
+    local ringCorner = Instance.new("UICorner")
+    ringCorner.CornerRadius = UDim.new(1, 0)
+    ringCorner.Parent = ring
+    local ringStroke = Instance.new("UIStroke")
+    ringStroke.Color = api.Theme.Accent
+    ringStroke.Transparency = 0.18
+    ringStroke.Thickness = 1
+    ringStroke.Parent = ring
+
     local rayParams = RaycastParams.new()
     rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
@@ -62,13 +86,34 @@ return function(api, ui)
     end
 
     local connection = RunService.RenderStepped:Connect(function(dt)
-        if not api.Alive or not Config.AimAssist or ui:IsVisible() or not keyHeld() then
+        if not api.Alive or not Config.AimAssist or ui:IsVisible() then
             lockedPlayer = nil
+            ring.Visible = false
+            return
+        end
+        if not keyHeld() then
+            lockedPlayer = nil
+            local camera = Workspace.CurrentCamera
+            if camera then
+                local mouse = UIS:GetMouseLocation()
+                local fov = math.max(tonumber(Config.AimFOV) or 130, 1)
+                ring.Size = UDim2.fromOffset(fov * 2, fov * 2)
+                ring.Position = UDim2.fromOffset(mouse.X, mouse.Y)
+                ringStroke.Color = api.Theme.Accent
+                ring.Visible = Config.FOVCircle ~= false
+            else
+                ring.Visible = false
+            end
             return
         end
         local camera = Workspace.CurrentCamera
         if not camera then return end
         local mouse = UIS:GetMouseLocation()
+        local fov = math.max(tonumber(Config.AimFOV) or 130, 1)
+        ring.Size = UDim2.fromOffset(fov * 2, fov * 2)
+        ring.Position = UDim2.fromOffset(mouse.X, mouse.Y)
+        ringStroke.Color = api.Theme.Accent
+        ring.Visible = Config.FOVCircle ~= false
         local target = Config.StickyTarget and lockedPlayer and getInfo(lockedPlayer, mouse, camera) or nil
         if not target then
             local bestDistance = math.huge
@@ -93,6 +138,7 @@ return function(api, ui)
 
     table.insert(api.Cleanups, function()
         connection:Disconnect()
+        ringGui:Destroy()
         lockedPlayer = nil
     end)
 end
