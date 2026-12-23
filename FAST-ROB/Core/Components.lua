@@ -11,43 +11,52 @@ function Components.new(api)
             BackgroundColor3 = Theme.Panel,
             BorderSizePixel = 0,
         })
-        U.Corner(card, 9)
-        local outline = U.Stroke(card, Theme.Border, 0.32, 1)
+        U.Corner(card, 12)
+        U.Gradient(card, Theme.Panel, Theme.Panel2, 90)
+        local outline = U.Stroke(card, Theme.Border, 0.48, 1)
+        local topAccent = U.New("Frame", card, {
+            Position = UDim2.fromOffset(13, 0),
+            Size = UDim2.new(1, -26, 0, 2),
+            BackgroundColor3 = Theme.Accent,
+            BorderSizePixel = 0,
+        })
+        U.Corner(topAccent, 2)
+        U.Gradient(topAccent, Theme.Accent, Theme.Panel2, 0)
         U.Label(card, {
-            Position = UDim2.fromOffset(13, 8),
-            Size = UDim2.new(1, -26, 0, 18),
+            Position = UDim2.fromOffset(14, 9),
+            Size = UDim2.new(1, -28, 0, 18),
             Text = string.upper(title),
             Font = Enum.Font.GothamBold,
             TextSize = 10,
             TextColor3 = Theme.Text,
         })
         U.Label(card, {
-            Position = UDim2.fromOffset(13, 27),
-            Size = UDim2.new(1, -26, 0, 13),
+            Position = UDim2.fromOffset(14, 29),
+            Size = UDim2.new(1, -28, 0, 13),
             Text = subtitle or "CONFIGURATION",
             Font = Enum.Font.Code,
             TextSize = 8,
             TextColor3 = Theme.Muted,
         })
         local rule = U.New("Frame", card, {
-            Position = UDim2.fromOffset(13, 47),
-            Size = UDim2.new(1, -26, 0, 1),
+            Position = UDim2.fromOffset(14, 49),
+            Size = UDim2.new(1, -28, 0, 1),
             BackgroundColor3 = Theme.Border,
             BorderSizePixel = 0,
         })
 
         local rows = U.New("Frame", card, {
-            Position = UDim2.fromOffset(10, 54),
-            Size = UDim2.new(1, -20, 0, 0),
+            Position = UDim2.fromOffset(11, 57),
+            Size = UDim2.new(1, -22, 0, 0),
             BackgroundTransparency = 1,
         })
         local layout = U.New("UIListLayout", rows, {
-            Padding = UDim.new(0, 2),
+            Padding = UDim.new(0, 4),
             SortOrder = Enum.SortOrder.LayoutOrder,
         })
         layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-            rows.Size = UDim2.new(1, -20, 0, layout.AbsoluteContentSize.Y)
-            card.Size = UDim2.new(1, -8, 0, 61 + layout.AbsoluteContentSize.Y)
+            rows.Size = UDim2.new(1, -22, 0, layout.AbsoluteContentSize.Y)
+            card.Size = UDim2.new(1, -8, 0, 65 + layout.AbsoluteContentSize.Y)
         end)
 
         local refreshers = {}
@@ -327,8 +336,8 @@ function Components.new(api)
         end
 
         function obj:Finish()
-            rows.Size = UDim2.new(1, -20, 0, layout.AbsoluteContentSize.Y)
-            card.Size = UDim2.new(1, -8, 0, 61 + layout.AbsoluteContentSize.Y)
+            rows.Size = UDim2.new(1, -22, 0, layout.AbsoluteContentSize.Y)
+            card.Size = UDim2.new(1, -8, 0, 65 + layout.AbsoluteContentSize.Y)
         end
         return obj
     end
