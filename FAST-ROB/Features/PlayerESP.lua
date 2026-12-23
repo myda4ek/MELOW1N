@@ -162,25 +162,60 @@ return function(api, ui)
             return nil
         end
         if type(value) ~= "string" then return nil end
-        local numeric = value:match("%-?%d[%d,]*%.?%d*")
-        if not numeric then return nil end
-        return tonumber(numeric:gsub(",", ""))
+
+        local normalized = string.lower(value)
+            :gsub(",", "")
+            :gsub("%$", "")
+            :gsub("%s+", "")
+            :gsub("usd$", "")
+        local numeric, suffix = normalized:match("^([+-]?%d+%.?%d*)([kmb]?)$")
+        local amount = numeric and tonumber(numeric)
+        if not amount then return nil end
+
+        local multiplier = 1
+        if suffix == "k" then multiplier = 1000
+        elseif suffix == "m" then multiplier = 1000000
+        elseif suffix == "b" then multiplier = 1000000000 end
+        return amount * multiplier
     end
 
     local function moneyNameScore(name)
         local key = string.lower(tostring(name)):gsub("[^%w]", "")
-        if key == "money" or key == "cash" or key == "dollars"
-            or key == "wallet" or key == "balance" or key == "currency" then
-            return 120
-        end
-        if key:find("spent", 1, true) or key:find("earned", 1, true)
-            or key:find("damage", 1, true) then
+        if key:find("earned", 1, true) or key:find("spent", 1, true)
+            or key:find("damage", 1, true) or key:find("reward", 1, true)
+            or key:find("drop", 1, true) or key:find("multiplier", 1, true)
+            or key:find("income", 1, true) or key:find("persecond", 1, true)
+            or key:find("rate", 1, true) or key:find("price", 1, true)
+            or key:find("cost", 1, true) then
             return 0
         end
-        if key:find("money", 1, true) or key:find("cash", 1, true)
-            or key:find("dollar", 1, true) or key:find("wallet", 1, true)
-            or key:find("balance", 1, true) or key:find("currency", 1, true) then
-            return 90
+
+        local exact = {
+            wallet = 150,
+            cash = 145,
+            money = 145,
+            balance = 135,
+            dollars = 125,
+            currency = 115,
+        }
+        if exact[key] then return exact[key] end
+
+        if key == "currentcash" or key == "currentmoney"
+            or key == "currentwallet" or key == "cashbalance"
+            or key == "moneybalance" or key == "walletbalance" then
+            return 148
+        end
+        if key == "cashamount" or key == "moneyamount"
+            or key == "walletamount" or key == "dollaramount" then
+            return 140
+        end
+        if key:match("^player(cash|money|wallet)$")
+            or key:match("^(cash|money|wallet)value$") then
+            return 130
+        end
+        if key:match("cash$") or key:match("money$")
+            or key:match("wallet$") or key:match("dollars$") then
+            return 110
         end
         return 0
     end
