@@ -32,12 +32,14 @@ MELOW1N/
     │   └── Utils.lua
     ├── Features/
     │   ├── AimAssist.lua
+    │   ├── Rage.lua
     │   ├── MoneyHUD.lua
     │   └── PlayerESP.lua
     ├── Legacy/
     │   └── fast_rob_hvh.lua
     ├── Pages/
     │   ├── Combat.lua
+    │   ├── Rage.lua
     │   ├── Settings.lua
     │   ├── Visuals.lua
     │   └── World.lua
