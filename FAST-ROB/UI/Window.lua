@@ -10,7 +10,7 @@ function Window.new(api, Components)
     local pages, tabs, connections = {}, {}, {}
     local refreshers = api.Refreshers
     local currentTab, visible, unloaded = "COMBAT", true, false
-    local dragging, dragStart, dragOrigin, activeSlider = false, nil, nil, nil
+    local dragging, dragStart, dragOrigin = false, nil, nil
     local toastOrder = 0
 
     local function connect(signal, callback)
