@@ -10,6 +10,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
+local HttpService = game:GetService("HttpService")
 local player = Players.LocalPlayer
 if not player then error("FAST ROB: LocalPlayer unavailable") end
 if type(loadstring) ~= "function" then error("FAST ROB: loadstring unavailable") end
@@ -217,7 +218,7 @@ end
 
 local intro = createIntro()
 local loadedModules = 0
-local TOTAL_MODULES = 15
+local TOTAL_MODULES = 17
 
 local function loadModule(path)
     local ok, source = pcall(function()
@@ -238,6 +239,9 @@ end
 local Defaults = loadModule("Config/Defaults.lua")
 local Config = {}
 for key, value in pairs(Defaults) do Config[key] = value end
+local ConfigStoreFactory = loadModule("Config/Store.lua")
+local ConfigStore = ConfigStoreFactory(HttpService, env)
+local restoredLastSettings = ConfigStore:LoadLast(Config, Defaults)
 local ThemeFactory = loadModule("Config/Theme.lua")
 local Theme = ThemeFactory()
 local Utils = loadModule("Core/Utils.lua")
@@ -247,6 +251,7 @@ local WindowFactory = loadModule("UI/Window.lua")
 local api = {
     Config = Config,
     Defaults = Defaults,
+    ConfigStore = ConfigStore,
     Theme = Theme,
     Utils = Utils,
     Refreshers = {},
@@ -261,6 +266,8 @@ local api = {
     },
     Alive = true,
 }
+ConfigStore:Start(api)
+
 local components = ComponentsFactory.new(api)
 local ui = WindowFactory.new(api, components)
 
@@ -269,6 +276,7 @@ local pages = {
     "Pages/Rage.lua",
     "Pages/Visuals.lua",
     "Pages/World.lua",
+    "Pages/Config.lua",
     "Pages/Settings.lua",
 }
 for _, path in ipairs(pages) do
@@ -311,6 +319,11 @@ ui:SetCrosshairEnabled(Config.CrosshairEnabled)
 ui:SetWatermarkEnabled(Config.WatermarkEnabled)
 ui:RefreshControls()
 ui:Notify("FAST ROB v" .. REVISION .. " loaded", Theme.Accent)
+if restoredLastSettings then
+    ui:Notify("Last settings restored automatically", Theme.Accent)
+elseif not ConfigStore.FileStorageAvailable then
+    ui:Notify("Config files unavailable: session-only fallback", Theme.Muted)
+end
 intro:SetProgress(1, "CLIENT READY")
 intro:Finish()
 env.FASTROB_HVH_UI = ui
