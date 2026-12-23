@@ -274,12 +274,11 @@ return function(api, ui)
             return
         end
 
-        local sameTeam = Config.ESPTeamCheck and LocalPlayer.Team and player.Team == LocalPlayer.Team
         local distanceFromCamera = (root.Position - camera.CFrame.Position).Magnitude
         local inRange = distanceFromCamera <= (tonumber(Config.MaxDistance) or 1500)
         local menuVisible = ui:IsVisible()
-        local espEnabled = Config.PlayerESP and not menuVisible and not sameTeam and inRange
-        local chamsEnabled = Config.Chams and not menuVisible and not sameTeam and inRange
+        local espEnabled = Config.PlayerESP and not menuVisible and inRange
+        local chamsEnabled = Config.Chams and not menuVisible and inRange
 
         data.Highlight.Adornee = character
         data.Highlight.FillColor = Theme.Accent
