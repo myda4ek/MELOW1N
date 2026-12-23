@@ -21,7 +21,7 @@ function Components.new(api)
             BorderSizePixel = 0,
         })
         U.Corner(topAccent, 2)
-        U.Gradient(topAccent, Theme.Accent, Theme.Panel2, 0)
+        local topGradient = U.Gradient(topAccent, Theme.Accent, Theme.Panel2, 0)
         U.Label(card, {
             Position = UDim2.fromOffset(14, 9),
             Size = UDim2.new(1, -28, 0, 18),
@@ -67,6 +67,8 @@ function Components.new(api)
         Theme:Subscribe(function()
             outline.Color = Theme.Border
             rule.BackgroundColor3 = Theme.Border
+            topAccent.BackgroundColor3 = Theme.Accent
+            topGradient.Color = ColorSequence.new(Theme.Accent, Theme.Panel2)
             for _, fn in ipairs(refreshers) do pcall(fn, false) end
         end)
 
@@ -184,10 +186,17 @@ function Components.new(api)
                 ZIndex = 5,
             })
 
-            local function refresh()
+            local function refresh(animated)
                 local alpha = math.clamp((Config[key] - minValue) / (maxValue - minValue), 0, 1)
-                fill.Size = UDim2.fromScale(alpha, 1)
-                knob.Position = UDim2.fromScale(alpha, 0.5)
+                local fillSize = UDim2.fromScale(alpha, 1)
+                local knobPosition = UDim2.fromScale(alpha, 0.5)
+                if animated then
+                    U.Tween(TweenService, fill, 0.08, { Size = fillSize }, Enum.EasingStyle.Quint)
+                    U.Tween(TweenService, knob, 0.08, { Position = knobPosition }, Enum.EasingStyle.Quint)
+                else
+                    fill.Size = fillSize
+                    knob.Position = knobPosition
+                end
                 valueText.Text = step < 1 and string.format("%.2f", Config[key]) or tostring(Config[key])
                 valueText.TextColor3 = Theme.Accent
                 label.TextColor3 = Theme.Text
@@ -201,7 +210,7 @@ function Components.new(api)
                 value = math.clamp(value, minValue, maxValue)
                 if Config[key] ~= value then
                     Config[key] = value
-                    refresh()
+                    refresh(true)
                     if callback then callback(value) end
                 end
             end
@@ -217,7 +226,7 @@ function Components.new(api)
                 fill.BackgroundColor3 = Theme.Accent
                 rail.BackgroundColor3 = Theme.Accent
                 knobStroke.Color = Theme.Accent
-                refresh()
+                refresh(false)
             end)
             refresh()
             return hitbox
