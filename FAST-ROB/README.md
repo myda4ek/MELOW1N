@@ -2,13 +2,14 @@
 
 Modular Roblox client UI and client-side features. Designed for controlled/private test experiences.
 
-## Interface 1.2.3
+## Interface 1.2.6
 - Larger 918×620 layout with a responsive UI scale.
 - Refined sidebar, status panel, gradient cards and brighter purple accents.
 - Smooth page transitions, hover states, notifications and slider motion.
 - Purple slider track/fill/knob; the transparent hit target no longer covers the slider.
-- Floating mini hotbar when minimized: AIM, ESP, CHAMS and OPEN controls.
-- Main window and mini hotbar use eased, draggable movement.
+- Animated black-purple mini hotbar centered at the top when minimized.
+- Hotbar FPS indicator, Twitch/Telegram profile buttons and OPEN MENU action.
+- Hotbar and main window use eased, draggable movement.
 
 ## Features
 - Aim assist: configurable activation key, FOV, smoothness, target part, sticky target, team and visibility filters.
@@ -29,6 +30,7 @@ MELOW1N/
     │   └── Utils.lua
     ├── Features/
     │   ├── AimAssist.lua
+    │   ├── MoneyHUD.lua
     │   └── PlayerESP.lua
     ├── Legacy/
     │   └── fast_rob_hvh.lua
