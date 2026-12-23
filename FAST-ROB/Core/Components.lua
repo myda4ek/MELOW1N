@@ -324,6 +324,7 @@ function Components.new(api)
                 TextSize = 10,
                 TextColor3 = Theme.Soft,
             })
+            local currentText = tostring(defaultValue or "")
             local input = U.New("TextBox", r, {
                 AnchorPoint = Vector2.new(1, 0.5),
                 Position = UDim2.new(1, -2, 0.5, 0),
@@ -331,7 +332,7 @@ function Components.new(api)
                 BackgroundColor3 = Theme.Panel2,
                 BorderSizePixel = 0,
                 ClearTextOnFocus = false,
-                Text = tostring(defaultValue or ""),
+                Text = currentText,
                 PlaceholderText = placeholderText or "Enter value",
                 PlaceholderColor3 = Theme.Muted,
                 Font = Enum.Font.Code,
@@ -346,11 +347,12 @@ function Components.new(api)
             end)
             input.FocusLost:Connect(function()
                 outline.Color = Theme.Border
-                if callback then callback(input.Text) end
+                currentText = input.Text
+                if callback then callback(currentText) end
             end)
             registerRefresh(function()
                 if not input:IsFocused() then
-                    input.Text = tostring(defaultValue or "")
+                    input.Text = currentText
                 end
             end)
             return input
