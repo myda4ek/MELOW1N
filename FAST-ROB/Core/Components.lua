@@ -314,6 +314,48 @@ function Components.new(api)
             registerRefresh(refresh)
         end
 
+
+        function obj:AddTextbox(labelText, defaultValue, placeholderText, callback)
+            local r = row(34)
+            U.Label(r, {
+                Position = UDim2.fromOffset(2, 0),
+                Size = UDim2.new(0.43, 0, 1, 0),
+                Text = labelText,
+                TextSize = 10,
+                TextColor3 = Theme.Soft,
+            })
+            local input = U.New("TextBox", r, {
+                AnchorPoint = Vector2.new(1, 0.5),
+                Position = UDim2.new(1, -2, 0.5, 0),
+                Size = UDim2.fromOffset(132, 26),
+                BackgroundColor3 = Theme.Panel2,
+                BorderSizePixel = 0,
+                ClearTextOnFocus = false,
+                Text = tostring(defaultValue or ""),
+                PlaceholderText = placeholderText or "Enter value",
+                PlaceholderColor3 = Theme.Muted,
+                Font = Enum.Font.Code,
+                TextSize = 9,
+                TextColor3 = Theme.Text,
+                TextXAlignment = Enum.TextXAlignment.Center,
+            })
+            U.Corner(input, 5)
+            local outline = U.Stroke(input, Theme.Border, 0.25, 1)
+            input.Focused:Connect(function()
+                outline.Color = Theme.Accent
+            end)
+            input.FocusLost:Connect(function()
+                outline.Color = Theme.Border
+                if callback then callback(input.Text) end
+            end)
+            registerRefresh(function()
+                if not input:IsFocused() then
+                    input.Text = tostring(defaultValue or "")
+                end
+            end)
+            return input
+        end
+
         function obj:AddButton(labelText, buttonText, callback, danger)
             local r = row(33)
             U.Label(r, {
