@@ -11,6 +11,7 @@ return {
     StickyTarget = true,
     TeamCheck = true,
     VisibleCheck = true,
+    FOVCircle = true,
     AimFOV = 130,
     AimSmoothness = 8,
 
