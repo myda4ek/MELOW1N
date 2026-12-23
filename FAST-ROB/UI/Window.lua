@@ -490,9 +490,9 @@ function Window.new(api, Components)
     end)
 
     connect(UIS.InputChanged, function(input)
-        if activeSlider and (input.UserInputType == Enum.UserInputType.MouseMovement
+        if api.ActiveSlider and (input.UserInputType == Enum.UserInputType.MouseMovement
             or input.UserInputType == Enum.UserInputType.Touch) then
-            activeSlider(input.Position.X)
+            api.ActiveSlider(input.Position.X)
         end
         if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
             or input.UserInputType == Enum.UserInputType.Touch) then
@@ -507,7 +507,8 @@ function Window.new(api, Components)
     connect(UIS.InputEnded, function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1
             or input.UserInputType == Enum.UserInputType.Touch then
-            dragging, activeSlider = false, nil
+            dragging = false
+            api.ActiveSlider = nil
         end
     end)
     connect(UIS.InputBegan, function(input, processed)
