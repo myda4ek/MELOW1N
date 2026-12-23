@@ -2,13 +2,13 @@
 
 Modular Roblox client UI and client-side features. Designed for controlled/private test experiences.
 
-## Interface 1.2.6
+## Interface 1.2.8
 - Larger 918×620 layout with a responsive UI scale.
 - Refined sidebar, status panel, gradient cards and brighter purple accents.
 - Smooth page transitions, hover states, notifications and slider motion.
 - Purple slider track/fill/knob; the transparent hit target no longer covers the slider.
-- Animated black-purple mini hotbar centered at the top when minimized.
-- Hotbar FPS indicator, Twitch/Telegram profile buttons and OPEN MENU action.
+- Compact animated black-purple hotbar centered at the top when minimized.
+- FPS indicator and OPEN MENU action in the hotbar; Twitch/Telegram links sit in a slim row above it.
 - Hotbar and main window use eased, draggable movement.
 
 ## Features
