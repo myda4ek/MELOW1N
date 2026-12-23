@@ -9,8 +9,6 @@ return {
 
     AimAssist = false,
     StickyTarget = true,
-    ThirdPersonEnabled = false,
-    ThirdPersonDistance = 16,
     SpinbotEnabled = false,
     SpinbotSpeed = 720,
     TeamCheck = true,
