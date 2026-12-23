@@ -1,0 +1,30 @@
+-- Safe local HUD preferences and crosshair preview.
+return function(api, ui)
+    local hud = ui:CreateSection("VISUALS", 1, "HUD OVERLAY", "LOCAL DISPLAY ELEMENTS")
+    hud:AddToggle("Center crosshair", "CrosshairEnabled", true, function(value)
+        ui:SetCrosshairEnabled(value)
+    end)
+    hud:AddSlider("Crosshair length", "CrosshairLength", 2, 24, 8, 1, function()
+        ui:SetCrosshairEnabled(api.Config.CrosshairEnabled)
+    end)
+    hud:AddSlider("Crosshair gap", "CrosshairGap", 0, 24, 5, 1, function()
+        ui:SetCrosshairEnabled(api.Config.CrosshairEnabled)
+    end)
+    hud:AddToggle("Watermark", "WatermarkEnabled", true, function(value)
+        ui:SetWatermarkEnabled(value)
+    end)
+    hud:Finish()
+
+    local preview = ui:CreateSection("VISUALS", 2, "VISUAL PREVIEW", "CLIENT HUD ONLY")
+    preview:AddButton("Show crosshair", "SHOW", function()
+        api.Config.CrosshairEnabled = true
+        ui:SetCrosshairEnabled(true)
+        ui:RefreshControls()
+    end)
+    preview:AddButton("Hide crosshair", "HIDE", function()
+        api.Config.CrosshairEnabled = false
+        ui:SetCrosshairEnabled(false)
+        ui:RefreshControls()
+    end)
+    preview:Finish()
+end
