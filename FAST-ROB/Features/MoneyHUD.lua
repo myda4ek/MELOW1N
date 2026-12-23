@@ -1,6 +1,5 @@
 -- FAST ROB | local dollar balance HUD
 return function(api, ui)
-    local Players = api.Services.Players
     local RunService = api.Services.RunService
     local LocalPlayer = api.Services.LocalPlayer
     local U, Theme, Config = api.Utils, api.Theme, api.Config
@@ -108,19 +107,15 @@ return function(api, ui)
 
     local function formatMoney(value)
         local negative = value < 0
-        local absolute = math.abs(value)
+        local absolute = math.floor(math.abs(value) * 100 + 0.5) / 100
         local whole = tostring(math.floor(absolute))
-        local grouped
-        repeat
-            local changed
-            grouped, changed = whole:gsub("^(%d+)(%d%d%d)", "%1,%2")
-            whole = grouped
-        until changed == 0
+        local reversed = whole:reverse():gsub("(%d%d%d)", "%1,")
+        whole = reversed:reverse():gsub("^,", "")
 
-        local decimals = absolute - math.floor(absolute)
+        local cents = math.floor((absolute - math.floor(absolute)) * 100 + 0.5)
         local formatted = whole
-        if decimals >= 0.005 then
-            formatted = formatted .. string.format(".%02d", math.floor(decimals * 100 + 0.5))
+        if cents > 0 then
+            formatted = formatted .. string.format(".%02d", cents)
         end
         return (negative and "-$" or "$") .. formatted
     end
@@ -230,6 +225,7 @@ return function(api, ui)
     end
 
     Theme:Subscribe(function()
+        if not panel.Parent then return end
         panel.BackgroundColor3 = Theme.Panel
         outline.Color = Theme.Accent
         accent.BackgroundColor3 = Theme.Accent
