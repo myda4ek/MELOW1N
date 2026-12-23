@@ -519,11 +519,17 @@ function Window.new(api, Components)
                 self:RefreshControls()
                 self:Notify("Keybind capture cancelled", Theme.Muted)
                 return
+            elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
+                Config[api.CaptureKeyFor] = Enum.UserInputType.MouseButton2
+                api.CaptureKeyFor = nil
+                self:RefreshControls()
+                self:Notify("Aim key updated: RMB", Theme.Accent)
+                return
             elseif input.KeyCode ~= Enum.KeyCode.Unknown then
                 Config[api.CaptureKeyFor] = input.KeyCode
                 api.CaptureKeyFor = nil
                 self:RefreshControls()
-                self:Notify("Menu key updated", Theme.Accent)
+                self:Notify("Keybind updated", Theme.Accent)
                 return
             end
         end
