@@ -192,6 +192,9 @@ local function createIntro()
         TweenService:Create(backdrop, TweenInfo.new(0.36), {
             BackgroundTransparency = 1,
         }):Play()
+        TweenService:Create(card, TweenInfo.new(0.34), {
+            BackgroundTransparency = 1,
+        }):Play()
         TweenService:Create(cardScale, TweenInfo.new(0.34, Enum.EasingStyle.Quint), {
             Scale = 0.93,
         }):Play()
