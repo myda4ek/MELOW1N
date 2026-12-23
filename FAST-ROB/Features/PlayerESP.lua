@@ -209,8 +209,8 @@ return function(api, ui)
             or key == "walletamount" or key == "dollaramount" then
             return 140
         end
-        if key:match("^player(cash|money|wallet)$")
-            or key:match("^(cash|money|wallet)value$") then
+        if key == "playercash" or key == "playermoney" or key == "playerwallet"
+            or key == "cashvalue" or key == "moneyvalue" or key == "walletvalue" then
             return 130
         end
         if key:match("cash$") or key:match("money$")
