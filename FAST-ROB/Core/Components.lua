@@ -158,9 +158,9 @@ function Components.new(api)
             })
             local rail = U.New("Frame", r, {
                 Position = UDim2.fromOffset(2, 31),
-                Size = UDim2.new(1, -4, 0, 4),
-                BackgroundColor3 = Theme.Accent,
-                BackgroundTransparency = 0.82,
+                Size = UDim2.new(1, -4, 0, 5),
+                BackgroundColor3 = Theme.Panel2,
+                BackgroundTransparency = 0,
                 BorderSizePixel = 0,
             })
             U.Corner(rail, 4)
@@ -174,14 +174,17 @@ function Components.new(api)
                 AnchorPoint = Vector2.new(0.5, 0.5),
                 Position = UDim2.fromScale(0, 0.5),
                 Size = UDim2.fromOffset(11, 11),
-                BackgroundColor3 = Theme.Text,
+                BackgroundColor3 = Theme.Accent,
                 BorderSizePixel = 0,
+                ZIndex = 3,
             })
             U.Corner(knob, 8)
-            local knobStroke = U.Stroke(knob, Theme.Accent, 0, 1)
+            local knobStroke = U.Stroke(knob, Theme.Text, 0.12, 1.2)
             local hitbox = U.Button(r, {
                 Position = UDim2.fromOffset(0, 22),
                 Size = UDim2.new(1, 0, 0, 20),
+                BackgroundTransparency = 1,
+                TextTransparency = 1,
                 Text = "",
                 ZIndex = 5,
             })
@@ -224,8 +227,9 @@ function Components.new(api)
             registerRefresh(refresh)
             Theme:Subscribe(function()
                 fill.BackgroundColor3 = Theme.Accent
-                rail.BackgroundColor3 = Theme.Accent
-                knobStroke.Color = Theme.Accent
+                rail.BackgroundColor3 = Theme.Panel2
+                knob.BackgroundColor3 = Theme.Accent
+                knobStroke.Color = Theme.Text
                 refresh(false)
             end)
             refresh()
