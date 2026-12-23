@@ -1,25 +1,19 @@
--- Camera FOV, third-person distance and saved environment preferences.
+-- Camera FOV and saved environment preferences.
 return function(api, ui)
-    local world = ui:CreateSection("WORLD", 1, "CAMERA & ENVIRONMENT", "LIVE FOV / THIRD-PERSON DISTANCE")
+    local world = ui:CreateSection("WORLD", 1, "CAMERA & ENVIRONMENT", "LIVE CAMERA FOV")
     world:AddToggle("Enable custom camera FOV", "CustomFOV", false, function()
         if api.RefreshCameraFOV then api.RefreshCameraFOV() end
     end)
     world:AddSlider("Camera FOV", "CameraFOV", 40, 120, 90, 1, function()
         if api.RefreshCameraFOV then api.RefreshCameraFOV() end
     end)
-    world:AddButton("Apply camera settings now", "APPLY", function()
+    world:AddButton("Apply camera FOV now", "APPLY", function()
         if api.RefreshCameraFOV then
             api.RefreshCameraFOV()
-            ui:Notify("Camera settings applied", api.Theme.Accent)
+            ui:Notify("Camera FOV applied", api.Theme.Accent)
         else
             ui:Notify("Camera module is not ready", api.Theme.Muted)
         end
-    end)
-    world:AddToggle("Enable third-person distance", "ThirdPersonZoom", false, function()
-        if api.RefreshCameraFOV then api.RefreshCameraFOV() end
-    end)
-    world:AddSlider("Third-person distance", "ThirdPersonDistance", 5, 30, 12, 1, function()
-        if api.RefreshCameraFOV then api.RefreshCameraFOV() end
     end)
     world:AddToggle("Fullbright preference", "Fullbright", false)
     world:AddToggle("Remove fog preference", "RemoveFog", false)
