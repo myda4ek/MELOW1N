@@ -40,8 +40,6 @@ return function(api, ui)
             savedAutoRotate = humanoid.AutoRotate
             humanoid.AutoRotate = false
             spinAngle = math.rad(root.Orientation.Y)
-            local camera = Workspace.CurrentCamera
-            savedCameraRotation = camera and camera.CFrame.Rotation or nil
         end
 
         local speed = math.clamp(tonumber(Config.SpinbotSpeed) or 720, 90, 1440)
@@ -58,15 +56,28 @@ return function(api, ui)
         end
     end)
 
-    -- Keep the camera's world-facing direction fixed while its position follows the vehicle/player.
+    -- Stabilize camera only while seated; on foot the default camera remains untouched.
     RunService:BindToRenderStep(CAMERA_BIND, Enum.RenderPriority.Camera.Value + 1, function()
-        if not api.Alive or not Config.SpinbotEnabled or ui:IsVisible() or not savedCameraRotation then
+        if not api.Alive or not Config.SpinbotEnabled or ui:IsVisible() then
+            savedCameraRotation = nil
             return
         end
-        local camera = Workspace.CurrentCamera
-        if camera then
-            camera.CFrame = CFrame.new(camera.CFrame.Position) * savedCameraRotation
+
+        local character = LocalPlayer.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if not humanoid or not humanoid.SeatPart then
+            savedCameraRotation = nil
+            return
         end
+
+        local camera = Workspace.CurrentCamera
+        if not camera then return end
+
+        -- Capture the current view when entering a seat, then preserve that direction.
+        if not savedCameraRotation then
+            savedCameraRotation = camera.CFrame.Rotation
+        end
+        camera.CFrame = CFrame.new(camera.CFrame.Position) * savedCameraRotation
     end)
 
     table.insert(api.Cleanups, function()
