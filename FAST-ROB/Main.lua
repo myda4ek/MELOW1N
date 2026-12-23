@@ -1,7 +1,7 @@
 --[[
     FAST ROB | modular purple client UI
     Executor requirements: loadstring + game:HttpGet
-    UI preferences only; no aim, trigger, player ESP, movement override, or bypass.
+    Modular purple client UI with optional local aim and visual modules.
 ]]
 if not game:IsLoaded() then game.Loaded:Wait() end
 
@@ -15,7 +15,7 @@ if not player then error("FAST ROB: LocalPlayer unavailable") end
 if type(loadstring) ~= "function" then error("FAST ROB: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.0.1"
+local REVISION = "1.1.0"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
@@ -54,6 +54,7 @@ local api = {
     Theme = Theme,
     Utils = Utils,
     Refreshers = {},
+    Cleanups = {},
     Services = {
         Players = Players,
         RunService = RunService,
@@ -85,11 +86,28 @@ for _, path in ipairs(pages) do
     end
 end
 
+local features = {
+    "Features/AimAssist.lua",
+    "Features/PlayerESP.lua",
+}
+for _, path in ipairs(features) do
+    local ok, start = pcall(loadModule, path)
+    if not ok or type(start) ~= "function" then
+        ui:Unload()
+        error("FAST ROB: feature load failed " .. path .. ": " .. tostring(start))
+    end
+    local started, message = pcall(start, api, ui)
+    if not started then
+        ui:Unload()
+        error("FAST ROB: feature init failed " .. path .. ": " .. tostring(message))
+    end
+end
+
 ui:SetScale(Config.UIScale)
 ui:SetCrosshairEnabled(Config.CrosshairEnabled)
 ui:SetWatermarkEnabled(Config.WatermarkEnabled)
 ui:RefreshControls()
-ui:Notify("FAST ROB UI v" .. REVISION .. " loaded", Theme.Accent)
+ui:Notify("FAST ROB v" .. REVISION .. " loaded", Theme.Accent)
 env.FASTROB_HVH_UI = ui
 print("[FAST ROB] Modular Purple UI v" .. REVISION .. " loaded")
 print("[FAST ROB] Menu key: " .. Config.MenuKey.Name)
