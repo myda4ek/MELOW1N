@@ -27,6 +27,7 @@ return {
     CrosshairLength = 8,
     CrosshairGap = 5,
     WatermarkEnabled = true,
+    MoneyHUD = false,
 
     Fullbright = false,
     RemoveFog = false,
