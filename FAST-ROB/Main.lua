@@ -24,7 +24,7 @@ local detectedGameName = gameProfile and gameProfile.Name or game.Name
 if type(loadstring) ~= "function" then error("FAST ROB: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.3.15"
+local REVISION = "1.3.16"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
@@ -226,7 +226,7 @@ end
 
 local intro = createIntro()
 local loadedModules = 0
-local TOTAL_MODULES = 15
+local TOTAL_MODULES = 16
 
 local function loadModule(path)
     local ok, source = pcall(function()
@@ -311,6 +311,7 @@ local features = {
     "Features/CameraFOV.lua",
     "Features/PlayerESP.lua",
     "Features/MoneyHUD.lua",
+    "Features/RemoteInspector.lua",
 }
 for _, path in ipairs(features) do
     local ok, start = pcall(loadModule, path)
