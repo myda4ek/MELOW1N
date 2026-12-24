@@ -18,6 +18,7 @@ The loader recognizes these Place IDs and exposes the detected experience as `ap
 
 ## Features
 - COMBAT: camera Aimbot with activation key, FOV, 0–100 smoothness, target part, sticky target and visibility check. No Team Check in Aimbot.
+- COMBAT diagnostics: optional passive Remote Inspector for ROB RUNNER. It logs outgoing RemoteEvent/RemoteFunction calls and forwards them unchanged; it is not a Silent Aim implementation.
 - RAGE: local spinbot.
 - VISUALS: player ESP for all players, with viewport-aligned boxes, names, replicated player cash labels (20-second refresh), distance, health bars and Chams.
 - WORLD: live camera FOV control. Original camera FOV is restored when disabled or unloaded.
@@ -38,6 +39,7 @@ MELOW1N/
     │   ├── Components.lua
     │   └── Utils.lua
     ├── Features/
+    │   ├── RemoteInspector.lua
     │   ├── Aimbot.lua
     │   ├── CameraFOV.lua
     │   ├── Rage.lua
