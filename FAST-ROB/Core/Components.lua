@@ -14,7 +14,7 @@ function Components.new(api)
         U.Corner(card, 20)
         card.BackgroundColor3 = Color3.new(1,1,1)
         card.BackgroundTransparency = 0.14
-        U.Gradient(card, Color3.fromRGB(38,30,59), Color3.fromRGB(17,16,34), 68)
+        local surface = U.Gradient(card, Theme.Panel2, Theme.Background, 68)
         local outline = U.Stroke(card, Theme.Border, 0.32, 1)
         local topAccent = U.New("Frame", card, {
             Position = UDim2.fromOffset(16, 15),
@@ -67,6 +67,7 @@ function Components.new(api)
             table.insert(api.Refreshers, fn)
         end
         Theme:Subscribe(function()
+            surface.Color = ColorSequence.new(Theme.Panel2, Theme.Background)
             outline.Color = Theme.Border
             rule.BackgroundColor3 = Theme.Border
             topAccent.BackgroundColor3 = Theme.Accent
@@ -77,7 +78,7 @@ function Components.new(api)
         local obj = {}
         local labels = {}
         function obj:Filter(query)
-            local all = query == "" or title:lower():find(query, 1, true)
+            local all = query == "" or U.SearchTerms(title):find(query, 1, true)
             local any = false
             for item, name in pairs(labels) do
                 item.Visible = all ~= nil or name:find(query, 1, true) ~= nil
@@ -91,7 +92,7 @@ function Components.new(api)
                 Size = UDim2.new(1, 0, 0, height),
                 BackgroundTransparency = 1,
             })
-            labels[item] = label:lower()
+            labels[item] = U.SearchTerms(label)
             return item
         end
 
@@ -113,7 +114,7 @@ function Components.new(api)
                 Text = "",
             })
             U.Corner(switch, 20)
-            U.Gradient(switch, Color3.fromRGB(186,180,255), Color3.new(1,1,1), 15)
+            U.Gradient(switch, Color3.fromRGB(198,198,198), Color3.new(1,1,1), 15)
             local stroke = U.Stroke(switch, Theme.Border, 0.2, 1)
             local knob = U.New("Frame", switch, {
                 Position = UDim2.fromOffset(3, 3),
@@ -186,7 +187,7 @@ function Components.new(api)
                 BorderSizePixel = 0,
             })
             U.Corner(fill, 4)
-            U.Gradient(fill, Color3.fromRGB(169,166,255), Color3.new(1,1,1), 0)
+            U.Gradient(fill, Color3.fromRGB(198,198,198), Color3.new(1,1,1), 0)
             local knob = U.New("Frame", rail, {
                 AnchorPoint = Vector2.new(0.5, 0.5),
                 Position = UDim2.fromScale(0, 0.5),
@@ -281,7 +282,7 @@ function Components.new(api)
                 TextXAlignment = Enum.TextXAlignment.Center,
             })
             local function refresh()
-                valueLabel.Text = tostring(Config[key])
+                valueLabel.Text = U.T(tostring(Config[key]))
                 valueLabel.TextColor3 = Theme.Accent
                 outline.Color = Theme.Border
             end
@@ -297,6 +298,7 @@ function Components.new(api)
         end
 
         function obj:AddKeybind(labelText, key)
+            if api.RegisterBinding then api.RegisterBinding(labelText,key) end
             if Config[key] == nil then Config[key] = Enum.KeyCode.Insert end
             local r = row(30, labelText)
             U.Label(r, {
@@ -440,6 +442,10 @@ function Components.new(api)
                 button.TextColor3 = danger and Theme.Bad or Theme.Accent
                 outline.Color = danger and Theme.Bad or Theme.Accent
             end)
+        end
+
+        function obj:AddPreview(label, height)
+            return row(height,label)
         end
 
         function obj:Finish()
