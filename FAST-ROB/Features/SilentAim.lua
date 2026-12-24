@@ -1,0 +1,209 @@
+-- FAST ROB | Raycast-based Silent Aim for controlled test experiences
+return function(api, ui)
+    local Players = api.Services.Players
+    local UIS = api.Services.UserInputService
+    local RunService = api.Services.RunService
+    local Workspace = api.Services.Workspace
+    local LocalPlayer = api.Services.LocalPlayer
+    local Config = api.Config
+    local env = _G
+
+    if type(getgenv) == "function" then
+        local ok, value = pcall(getgenv)
+        if ok and type(value) == "table" then env = value end
+    end
+
+    local state = env.FASTROB_SILENT_AIM
+    if type(state) ~= "table" then
+        state = { Installed = false, Active = false, Bypass = false }
+        env.FASTROB_SILENT_AIM = state
+    end
+    state.Active = false
+    state.Api = api
+    state.Ui = ui
+    state.Bypass = false
+
+    local ringGui = Instance.new("ScreenGui")
+    ringGui.Name = "FASTROB_SILENT_FOV"
+    ringGui.ResetOnSpawn = false
+    ringGui.IgnoreGuiInset = true
+    ringGui.DisplayOrder = 996
+    ringGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+    local ring = Instance.new("Frame")
+    ring.Name = "SilentFOV"
+    ring.AnchorPoint = Vector2.new(0.5, 0.5)
+    ring.BackgroundTransparency = 1
+    ring.BorderSizePixel = 0
+    ring.Visible = false
+    ring.Parent = ringGui
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(1, 0)
+    corner.Parent = ring
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = api.Theme.Accent
+    stroke.Transparency = 0.16
+    stroke.Thickness = 1
+    stroke.Parent = ring
+
+    local rayParams = RaycastParams.new()
+    rayParams.FilterType = Enum.RaycastFilterType.Exclude
+
+    local function keyHeld()
+        if UIS:GetFocusedTextBox() then return false end
+        local key = Config.AimKey
+        if typeof(key) ~= "EnumItem" then return false end
+        if key.EnumType == Enum.UserInputType then
+            return UIS:IsMouseButtonPressed(key)
+        elseif key.EnumType == Enum.KeyCode then
+            return UIS:IsKeyDown(key)
+        end
+        return false
+    end
+
+    local function getTarget(origin)
+        local camera = Workspace.CurrentCamera
+        if not camera then return nil end
+        local mouse = UIS:GetMouseLocation()
+        local best, bestDistance = nil, tonumber(Config.SilentAimFOV) or 130
+
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer then
+                local character = player.Character
+                local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+                local part = character and character:FindFirstChild(Config.AimPart or "Head")
+                if humanoid and humanoid.Health > 0 and part and part:IsA("BasePart") then
+                    local screen, onScreen = camera:WorldToViewportPoint(part.Position)
+                    if onScreen then
+                        local distance = (Vector2.new(screen.X, screen.Y) - mouse).Magnitude
+                        if distance <= bestDistance then
+                            local visible = true
+                            if Config.SilentAimWallCheck then
+                                rayParams.FilterDescendantsInstances = { LocalPlayer.Character }
+                                state.Bypass = true
+                                local ok, result = pcall(function()
+                                    return Workspace:Raycast(origin or camera.CFrame.Position,
+                                        part.Position - (origin or camera.CFrame.Position), rayParams)
+                                end)
+                                state.Bypass = false
+                                visible = ok and (not result or result.Instance:IsDescendantOf(character))
+                            end
+                            if visible then
+                                best, bestDistance = part, distance
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        return best
+    end
+
+    local function getExecutorFunction(name)
+        local value = env[name]
+        if type(value) ~= "function" then value = _G[name] end
+        return type(value) == "function" and value or nil
+    end
+
+    local function install()
+        if state.Installed then
+            state.Active = true
+            return true
+        end
+
+        local hook = getExecutorFunction("hookmetamethod")
+        local getMethod = getExecutorFunction("getnamecallmethod")
+        if not hook or not getMethod then
+            ui:Notify("Silent Aim unavailable: Raycast hook API missing", api.Theme.Muted)
+            return false
+        end
+
+        local newClosure = getExecutorFunction("newcclosure") or function(callback) return callback end
+        local pack = table.pack or function(...) return { n = select("#", ...), ... } end
+        local unpackValues = table.unpack or unpack
+
+        local callback = newClosure(function(object, ...)
+            local method
+            local okMethod, methodValue = pcall(getMethod)
+            if okMethod then method = methodValue end
+
+            if state.Active and not state.Bypass and state.Api and state.Api.Alive
+                and method == "Raycast" and object == Workspace
+                and Config.SilentAim and not state.Ui:IsVisible() and keyHeld() then
+                local args = pack(...)
+                local origin, direction = args[1], args[2]
+                if typeof(origin) == "Vector3" and typeof(direction) == "Vector3"
+                    and direction.Magnitude > 0 then
+                    local camera = Workspace.CurrentCamera
+                    local aligned = camera and direction.Unit:Dot(camera.CFrame.LookVector) > 0.55
+                    if aligned then
+                        local target = getTarget(origin)
+                        if target then
+                            args[2] = (target.Position - origin).Unit * direction.Magnitude
+                            return state.OldNamecall(object, unpackValues(args, 1, args.n))
+                        end
+                    end
+                end
+            end
+
+            return state.OldNamecall(object, ...)
+        end)
+
+        local ok, previous = pcall(function()
+            return hook(game, "__namecall", callback)
+        end)
+        if not ok or type(previous) ~= "function" then
+            ui:Notify("Silent Aim hook failed: " .. tostring(previous), api.Theme.Muted)
+            return false
+        end
+
+        state.OldNamecall = previous
+        state.Installed = true
+        state.Active = true
+        return true
+    end
+
+    api.SetSilentAim = function(enabled)
+        if enabled then
+            local ok = install()
+            Config.SilentAim = ok
+            if ok then
+                ui:Notify("Silent Aim enabled — hold Aim Key to target", api.Theme.Accent)
+            else
+                ui:RefreshControls()
+            end
+            return ok
+        end
+        state.Active = false
+        Config.SilentAim = false
+        ui:Notify("Silent Aim disabled", api.Theme.Muted)
+        return true
+    end
+
+    local render = RunService.RenderStepped:Connect(function()
+        if not api.Alive or not Config.SilentAim or ui:IsVisible() then
+            ring.Visible = false
+            return
+        end
+        local camera = Workspace.CurrentCamera
+        if not camera then ring.Visible = false return end
+        local mouse = UIS:GetMouseLocation()
+        local fov = math.max(tonumber(Config.SilentAimFOV) or 130, 1)
+        ring.Size = UDim2.fromOffset(fov * 2, fov * 2)
+        ring.Position = UDim2.fromOffset(mouse.X, mouse.Y)
+        stroke.Color = api.Theme.Accent
+        ring.Visible = true
+    end)
+
+    if Config.SilentAim then api.SetSilentAim(true) end
+
+    table.insert(api.Cleanups, function()
+        state.Active = false
+        state.Api = nil
+        state.Ui = nil
+        state.Bypass = false
+        render:Disconnect()
+        ringGui:Destroy()
+        api.SetSilentAim = nil
+    end)
+end
