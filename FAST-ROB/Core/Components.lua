@@ -75,8 +75,18 @@ function Components.new(api)
             for _, fn in ipairs(refreshers) do pcall(fn, false) end
         end)
 
-        local obj = {}
-        local labels = {}
+        local obj = { Title = title }
+        local labels, searchIndex = {}, {}
+        function obj:GetSearchEntries(query)
+            local results = {}
+            local sectionMatch = U.SearchTerms(title .. " " .. (subtitle or "")):find(query, 1, true) ~= nil
+            for _, entry in ipairs(searchIndex) do
+                if sectionMatch or entry.Terms:find(query, 1, true) then
+                    table.insert(results, { Label = entry.Label, Row = entry.Row })
+                end
+            end
+            return results
+        end
         function obj:Filter(query)
             local all = query == "" or U.SearchTerms(title):find(query, 1, true)
             local any = false
@@ -93,6 +103,7 @@ function Components.new(api)
                 BackgroundTransparency = 1,
             })
             labels[item] = U.SearchTerms(label)
+            table.insert(searchIndex, { Row = item, Label = label, Terms = labels[item] })
             return item
         end
 
