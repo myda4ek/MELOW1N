@@ -13,7 +13,6 @@ return {
     FOVCircle = true,
     AimFOV = 130,
     AimSmoothness = 35,
-    RemoteInspector = false,
 
     PlayerESP = false,
     Boxes = true,
