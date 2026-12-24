@@ -1,5 +1,5 @@
 --[[
-    FAST ROB | modular purple client UI
+    MELON X | modular purple client UI
     Executor requirements: loadstring + game:HttpGet
     Modular purple client UI with optional local aim and visual modules.
 ]]
@@ -12,12 +12,12 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 local HttpService = game:GetService("HttpService")
 local player = Players.LocalPlayer
-if not player then error("FAST ROB: LocalPlayer unavailable") end
+if not player then error("MELON X: LocalPlayer unavailable") end
 
-if type(loadstring) ~= "function" then error("FAST ROB: loadstring unavailable") end
+if type(loadstring) ~= "function" then error("MELON X: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.3.39"
+local REVISION = "1.3.40"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
@@ -26,6 +26,37 @@ end
 
 local old = env.FASTROB_HVH_UI
 if old and type(old.Unload) == "function" then pcall(function() old:Unload() end) end
+
+-- Draw the X as negative space so the underlying gradient stays visible.
+local function melon(parent, x, y, width, color, layer)
+    local pieces = {}
+    local function strip(left, top, length, height, angle)
+        local part = Instance.new("Frame")
+        part.BorderSizePixel = 0
+        part.BackgroundColor3 = color
+        part.Position = UDim2.fromOffset(x + left, y + top)
+        part.Size = UDim2.fromOffset(length, height)
+        part.Rotation = angle or 0
+        part.ZIndex = layer
+        part.Parent = parent
+        table.insert(pieces, part)
+    end
+    local rx, ry = width/2, math.floor(width*0.38)
+    for row = 0, 2*ry-1 do
+        local t = math.abs((row+0.5)/ry-1)
+        local edge = rx*math.sqrt(1-t*t)
+        local cut = rx*(1.48*t-0.24*t*t)
+        local inner, outer = math.min(edge,cut-rx*0.23), cut+rx*0.23
+        if inner > 0 then strip(rx-inner,row,2*inner,1) end
+        if outer < edge then
+            strip(rx-edge,row,edge-outer,1)
+            strip(rx+outer,row,edge-outer,1)
+        end
+    end
+    strip(width*0.68,-width*0.044,width*0.18,width*0.09,-45)
+    return pieces
+end
+local wordmark = 'MELON <font color="#D58FFF">X</font>'
 
 local function createIntro()
     local parent
@@ -92,22 +123,15 @@ local function createIntro()
     ringStroke.Transparency = 0.12
     ringStroke.Parent = logoRing
 
-    for row = 0, 2 do
-        local wing = Instance.new("Frame")
-        wing.Size = UDim2.fromOffset(30-row*9, 4)
-        wing.Position = UDim2.fromOffset(9+row*4.5, 15+row*7)
-        wing.BorderSizePixel = 0
-        wing.BackgroundColor3 = Color3.fromRGB(213,143,255)
-        wing.Parent = logoRing
-        Instance.new("UICorner", wing).CornerRadius = UDim.new(1,0)
-    end
+    melon(logoRing, 8, 13, 32, Color3.fromRGB(213,143,255), 2)
 
     local title = Instance.new("TextLabel")
     title.AnchorPoint = Vector2.new(0.5, 0)
     title.Position = UDim2.new(0.5, 0, 0, 78)
     title.Size = UDim2.new(1, -30, 0, 29)
     title.BackgroundTransparency = 1
-    title.Text = "FAST ROB"
+    title.RichText = true
+    title.Text = wordmark
     title.Font = Enum.Font.GothamBold
     title.TextSize = 22
     title.TextColor3 = Color3.fromRGB(250, 246, 255)
@@ -231,12 +255,12 @@ local function loadModule(path)
         return game:HttpGet(BASE .. "/" .. path .. "?v=" .. REVISION)
     end)
     if not ok or type(source) ~= "string" then
-        error("FAST ROB: download failed: " .. path .. " / " .. tostring(source))
+        error("MELON X: download failed: " .. path .. " / " .. tostring(source))
     end
     local chunk, compileError = loadstring(source)
-    if not chunk then error("FAST ROB: syntax error in " .. path .. ": " .. tostring(compileError)) end
+    if not chunk then error("MELON X: syntax error in " .. path .. ": " .. tostring(compileError)) end
     local ran, result = pcall(chunk)
-    if not ran then error("FAST ROB: module error in " .. path .. ": " .. tostring(result)) end
+    if not ran then error("MELON X: module error in " .. path .. ": " .. tostring(result)) end
     loadedModules = loadedModules + 1
     intro:SetProgress(loadedModules / TOTAL_MODULES, path)
     return result
@@ -255,6 +279,7 @@ local ComponentsFactory = loadModule("Core/Components.lua")
 local WindowFactory = loadModule("UI/Window.lua")
 
 local api = {
+    Melon = melon, Wordmark = wordmark, Revision = REVISION,
     Config = Config,
     Defaults = Defaults,
     ConfigStore = ConfigStore,
@@ -294,7 +319,7 @@ for _, path in ipairs(pages) do
     if not ok then
         ui:Unload()
         intro:Finish()
-        error("FAST ROB: page error " .. path .. ": " .. tostring(message))
+        error("MELON X: page error " .. path .. ": " .. tostring(message))
     end
 end
 
@@ -309,13 +334,13 @@ for _, path in ipairs(features) do
     if not ok or type(start) ~= "function" then
         ui:Unload()
         intro:Finish()
-        error("FAST ROB: feature load failed " .. path .. ": " .. tostring(start))
+        error("MELON X: feature load failed " .. path .. ": " .. tostring(start))
     end
     local started, message = pcall(start, api, ui)
     if not started then
         ui:Unload()
         intro:Finish()
-        error("FAST ROB: feature init failed " .. path .. ": " .. tostring(message))
+        error("MELON X: feature init failed " .. path .. ": " .. tostring(message))
     end
 end
 
@@ -323,7 +348,7 @@ ui:SetScale(Config.UIScale)
 ui:SetCrosshairEnabled(Config.CrosshairEnabled)
 ui:SetWatermarkEnabled(Config.WatermarkEnabled)
 ui:RefreshControls()
-ui:Notify("FAST ROB v" .. REVISION .. " loaded", Theme.Accent)
+ui:Notify("MELON X v" .. REVISION .. " loaded", Theme.Accent)
 if restoredLastSettings then
     ui:Notify("Last settings restored automatically", Theme.Accent)
 elseif not ConfigStore.FileStorageAvailable then
@@ -332,6 +357,6 @@ end
 intro:SetProgress(1, "CLIENT READY")
 intro:Finish()
 env.FASTROB_HVH_UI = ui
-print("[FAST ROB] Modular Purple UI v" .. REVISION .. " loaded")
-print("[FAST ROB] Menu key: " .. Config.MenuKey.Name)
+print("[MELON X] Modular Purple UI v" .. REVISION .. " loaded")
+print("[MELON X] Menu key: " .. Config.MenuKey.Name)
 return ui
