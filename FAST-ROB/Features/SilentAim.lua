@@ -49,47 +49,50 @@ return function(api, ui)
     local rayParams = RaycastParams.new()
     rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
-    local function keyHeld()
-        if UIS:GetFocusedTextBox() then return false end
-        local key = Config.AimKey
-        if typeof(key) ~= "EnumItem" then return false end
-        if key.EnumType == Enum.UserInputType then
-            return UIS:IsMouseButtonPressed(key)
-        elseif key.EnumType == Enum.KeyCode then
-            return UIS:IsKeyDown(key)
-        end
-        return false
-    end
-
     local function getTarget(origin)
         local camera = Workspace.CurrentCamera
         if not camera then return nil end
         local mouse = UIS:GetMouseLocation()
-        local best, bestDistance = nil, tonumber(Config.SilentAimFOV) or 130
+        local fov = tonumber(Config.SilentAimFOV) or 130
+        local priority = Config.SilentAimPriority or "Closest to Crosshair"
+        local localCharacter = LocalPlayer.Character
+        local localRoot = localCharacter and localCharacter:FindFirstChild("HumanoidRootPart")
+        local best, bestScore = nil, math.huge
 
         for _, player in ipairs(Players:GetPlayers()) do
             if player ~= LocalPlayer then
                 local character = player.Character
                 local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-                local part = character and character:FindFirstChild(Config.AimPart or "Head")
+                local part = character and character:FindFirstChild(Config.SilentAimPart or "Head")
                 if humanoid and humanoid.Health > 0 and part and part:IsA("BasePart") then
                     local screen, onScreen = camera:WorldToViewportPoint(part.Position)
                     if onScreen then
-                        local distance = (Vector2.new(screen.X, screen.Y) - mouse).Magnitude
-                        if distance <= bestDistance then
+                        local screenDistance = (Vector2.new(screen.X, screen.Y) - mouse).Magnitude
+                        if screenDistance <= fov then
                             local visible = true
                             if Config.SilentAimWallCheck then
-                                rayParams.FilterDescendantsInstances = { LocalPlayer.Character }
+                                rayParams.FilterDescendantsInstances = { localCharacter }
                                 state.Bypass = true
+                                local checkOrigin = origin or camera.CFrame.Position
                                 local ok, result = pcall(function()
-                                    return Workspace:Raycast(origin or camera.CFrame.Position,
-                                        part.Position - (origin or camera.CFrame.Position), rayParams)
+                                    return Workspace:Raycast(checkOrigin, part.Position - checkOrigin, rayParams)
                                 end)
                                 state.Bypass = false
                                 visible = ok and (not result or result.Instance:IsDescendantOf(character))
                             end
                             if visible then
-                                best, bestDistance = part, distance
+                                local score
+                                if priority == "Lowest Health" then
+                                    score = humanoid.Health
+                                elseif priority == "Closest Distance" then
+                                    score = localRoot and (part.Position - localRoot.Position).Magnitude
+                                        or (part.Position - camera.CFrame.Position).Magnitude
+                                else
+                                    score = screenDistance
+                                end
+                                if score < bestScore then
+                                    best, bestScore = part, score
+                                end
                             end
                         end
                     end
@@ -129,7 +132,7 @@ return function(api, ui)
 
             if state.Active and not state.Bypass and state.Api and state.Api.Alive
                 and method == "Raycast" and object == Workspace
-                and Config.SilentAim and not state.Ui:IsVisible() and keyHeld() then
+                and Config.SilentAim and not state.Ui:IsVisible() then
                 local args = pack(...)
                 local origin, direction = args[1], args[2]
                 if typeof(origin) == "Vector3" and typeof(direction) == "Vector3"
@@ -168,7 +171,7 @@ return function(api, ui)
             local ok = install()
             Config.SilentAim = ok
             if ok then
-                ui:Notify("Silent Aim enabled — hold Aim Key to target", api.Theme.Accent)
+                ui:Notify("Silent Aim enabled", api.Theme.Accent)
             else
                 ui:RefreshControls()
             end
@@ -192,7 +195,7 @@ return function(api, ui)
         ring.Size = UDim2.fromOffset(fov * 2, fov * 2)
         ring.Position = UDim2.fromOffset(mouse.X, mouse.Y)
         stroke.Color = api.Theme.Accent
-        ring.Visible = true
+        ring.Visible = Config.SilentAimShowFOV ~= false
     end)
 
     if Config.SilentAim then api.SetSilentAim(true) end
