@@ -192,10 +192,13 @@ return function(api, ui)
             wallet = 100,
             inventorycash = 130,
             inventorymoney = 130,
+            inventorydollars = 130,
             carriedcash = 130,
             carriedmoney = 130,
+            carrieddollars = 130,
             cashinbag = 125,
             moneyinbag = 125,
+            dollarsinbag = 125,
         }
         return exact[key] or 0
     end
@@ -247,7 +250,14 @@ return function(api, ui)
         end)
         if attrOk and type(playerAttributes) == "table" then
             for name, value in pairs(playerAttributes) do
-                consider(value, name)
+                local key = normalizeMoneyKey(name)
+                if key == "inventorycash" or key == "inventorymoney"
+                    or key == "inventorydollars" or key == "carriedcash"
+                    or key == "carriedmoney" or key == "carrieddollars"
+                    or key == "cashinbag" or key == "moneyinbag"
+                    or key == "dollarsinbag" then
+                    consider(value, name)
+                end
             end
         end
 
