@@ -112,13 +112,17 @@ return function(api, ui)
             values[#values + 1] = "arg" .. index .. "=" .. describe(args[index], 0)
         end
 
-        warn(string.format(
+        local message = string.format(
             "[FAST ROB REMOTE #%d] %s %s | %s",
             state.Total,
             method,
             path,
             #values > 0 and table.concat(values, " | ") or "(no arguments)"
-        ))
+        )
+        warn(message)
+        if state.Api and type(state.Api.LogTest) == "function" then
+            state.Api.LogTest(message)
+        end
     end
 
     local function install()
