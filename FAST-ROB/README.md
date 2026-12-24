@@ -2,12 +2,6 @@
 
 Modular Roblox client UI and client-side features. Designed for controlled/private test experiences.
 
-## Recognized game profiles
-- Fast Rob — Place ID `111106904841845`.
-- ROB RUNNER — Place ID `139717965046492`.
-
-The loader recognizes these Place IDs and exposes the detected experience as `api.Game` to client modules. Existing UI, camera FOV, player ESP, and camera-aim code remains shared and has not yet been live-tested in ROB RUNNER. Weapon firing logic and Silent Aim are not implemented.
-
 ## Interface 1.3.10
 - Premium dark-purple interface with responsive scaling, animated navigation, hover states and notifications.
 - Compact animated black-purple hotbar centered at the top when minimized.
@@ -18,7 +12,6 @@ The loader recognizes these Place IDs and exposes the detected experience as `ap
 
 ## Features
 - COMBAT: camera Aimbot with activation key, FOV, 0–100 smoothness, target part, sticky target and visibility check. No Team Check in Aimbot.
-- COMBAT diagnostics: optional passive Remote Inspector for ROB RUNNER. It logs outgoing RemoteEvent/RemoteFunction calls and forwards them unchanged; it is not a Silent Aim implementation.
 - RAGE: local spinbot.
 - VISUALS: player ESP for all players, with viewport-aligned boxes, names, replicated player cash labels (20-second refresh), distance, health bars and Chams.
 - WORLD: live camera FOV control. Original camera FOV is restored when disabled or unloaded.
@@ -39,7 +32,6 @@ MELOW1N/
     │   ├── Components.lua
     │   └── Utils.lua
     ├── Features/
-    │   ├── RemoteInspector.lua
     │   ├── Aimbot.lua
     │   ├── CameraFOV.lua
     │   ├── Rage.lua
