@@ -2,6 +2,12 @@
 
 Modular Roblox client UI and client-side features. Designed for controlled/private test experiences.
 
+## Recognized game profiles
+- Fast Rob — Place ID `111106904841845`.
+- ROB RUNNER — Place ID `139717965046492`.
+
+The shared interface, camera FOV, player ESP, and camera-aim modules receive the detected experience through `api.Game`. This is experience recognition and shared-module routing, not confirmation that every game-specific mechanic has been validated in a live server. Weapon firing logic is not currently implemented in the client.
+
 ## Interface 1.3.10
 - Premium dark-purple interface with responsive scaling, animated navigation, hover states and notifications.
 - Compact animated black-purple hotbar centered at the top when minimized.
