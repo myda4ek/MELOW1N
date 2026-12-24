@@ -6,7 +6,7 @@ Modular Roblox client UI and client-side features. Designed for controlled/priva
 - Fast Rob — Place ID `111106904841845`.
 - ROB RUNNER — Place ID `139717965046492`.
 
-The loader recognizes these Place IDs and exposes the detected experience as `api.Game` to client modules. Existing UI, camera FOV, player ESP, and camera-aim code remains shared and has not yet been live-tested in ROB RUNNER. The executor client does not implement weapon firing logic or Silent Aim. A separate server-authoritative example for a private experience is provided at `Examples/PrivateGame/ShotHandler.server.lua`; it is not loaded by `Main.lua` and does not integrate with third-party game remotes.
+The loader recognizes these Place IDs and exposes the detected experience as `api.Game` to client modules. Existing UI, camera FOV, player ESP, and camera-aim code remains shared and has not yet been live-tested in ROB RUNNER. Weapon firing logic and Silent Aim are not implemented.
 
 ## Interface 1.3.10
 - Premium dark-purple interface with responsive scaling, animated navigation, hover states and notifications.
