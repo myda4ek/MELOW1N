@@ -24,7 +24,7 @@ local detectedGameName = gameProfile and gameProfile.Name or game.Name
 if type(loadstring) ~= "function" then error("FAST ROB: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.3.16"
+local REVISION = "1.3.17"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
