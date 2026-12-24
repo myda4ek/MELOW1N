@@ -186,38 +186,35 @@ return function(api, ui)
             or key:find("drop", 1, true) or key:find("multiplier", 1, true)
             or key:find("income", 1, true) or key:find("persecond", 1, true)
             or key:find("rate", 1, true) or key:find("price", 1, true)
-            or key:find("cost", 1, true) then
+            or key:find("cost", 1, true) or key:find("totalearned", 1, true) then
             return 0
         end
 
         local exact = {
-            wallet = 150,
-            cash = 145,
-            money = 145,
-            balance = 135,
-            dollars = 125,
-            currency = 115,
+            cash = 100,
+            money = 100,
+            dollars = 100,
+            wallet = 100,
+            currentcash = 95,
+            currentmoney = 95,
+            currentwallet = 95,
+            cashbalance = 95,
+            moneybalance = 95,
+            walletbalance = 95,
+            dollarbalance = 95,
         }
-        if exact[key] then return exact[key] end
+        return exact[key] or 0
+    end
 
-        if key == "currentcash" or key == "currentmoney"
-            or key == "currentwallet" or key == "cashbalance"
-            or key == "moneybalance" or key == "walletbalance" then
-            return 148
+    local function isInsideLeaderstats(instance, player)
+        local current = instance
+        while current and current ~= player do
+            if string.lower(current.Name) == "leaderstats" then
+                return true
+            end
+            current = current.Parent
         end
-        if key == "cashamount" or key == "moneyamount"
-            or key == "walletamount" or key == "dollaramount" then
-            return 140
-        end
-        if key == "playercash" or key == "playermoney" or key == "playerwallet"
-            or key == "cashvalue" or key == "moneyvalue" or key == "walletvalue" then
-            return 130
-        end
-        if key:match("cash$") or key:match("money$")
-            or key:match("wallet$") or key:match("dollars$") then
-            return 110
-        end
-        return 0
+        return false
     end
 
     local function formatMoney(value)
@@ -228,31 +225,40 @@ return function(api, ui)
         return (negative and "-$" or "$") .. whole
     end
 
-    local function findPlayerMoney(player, character)
+    local function findPlayerMoney(player)
         local bestAmount, bestScore
-        local function consider(value, name, bonus)
+        local ambiguous = false
+
+        local function consider(value, name, sourceBonus)
             local score = moneyNameScore(name)
             if score <= 0 then return end
             local amount = parseMoney(value)
             if amount == nil then return end
-            score = score + (bonus or 0)
+
+            score = score + (sourceBonus or 0)
             if not bestScore or score > bestScore then
-                bestAmount, bestScore = amount, score
+                bestAmount, bestScore, ambiguous = amount, score, false
+            elseif score == bestScore and amount ~= bestAmount then
+                ambiguous = true
             end
         end
 
-        local function scanAttributes(root, bonus)
+        local function scanAttributes(root)
             local function scan(instance)
                 local ok, attributes = pcall(function()
                     return instance:GetAttributes()
                 end)
                 if not ok or type(attributes) ~= "table" then return end
+
+                local bonus = instance == player and 10 or 0
+                if isInsideLeaderstats(instance, player) then
+                    bonus = bonus + 30
+                end
                 for name, value in pairs(attributes) do
                     consider(value, name, bonus)
                 end
             end
 
-            if not root then return end
             scan(root)
             local ok, descendants = pcall(function()
                 return root:GetDescendants()
@@ -265,30 +271,61 @@ return function(api, ui)
         end
 
         local function scanValues(root)
-            if not root then return end
             local ok, descendants = pcall(function()
                 return root:GetDescendants()
             end)
             if not ok then return end
+
             for _, item in ipairs(descendants) do
                 if item:IsA("IntValue") or item:IsA("NumberValue") or item:IsA("StringValue") then
                     local valueOk, value = pcall(function() return item.Value end)
-                    if valueOk then consider(value, item.Name, 5) end
+                    if valueOk then
+                        local bonus = item.Parent == player and 10 or 0
+                        if isInsideLeaderstats(item, player) then
+                            bonus = bonus + 30
+                        end
+                        consider(value, item.Name, bonus)
+                    end
                 end
             end
         end
 
-        scanAttributes(player, 10)
-        scanAttributes(character, 5)
+        -- Wallet values in leaderstats have priority over similarly named
+        -- values elsewhere in the player data tree.
+        local leaderstats = player:FindFirstChild("leaderstats")
+        if leaderstats then
+            local ok, children = pcall(function() return leaderstats:GetDescendants() end)
+            if ok then
+                for _, item in ipairs(children) do
+                    if item:IsA("IntValue") or item:IsA("NumberValue") or item:IsA("StringValue") then
+                        local valueOk, value = pcall(function() return item.Value end)
+                        if valueOk then consider(value, item.Name, 40) end
+                    end
+                end
+            end
+            local attributesOk, attributes = pcall(function() return leaderstats:GetAttributes() end)
+            if attributesOk and type(attributes) == "table" then
+                for name, value in pairs(attributes) do
+                    consider(value, name, 40)
+                end
+            end
+        end
+
+        -- Other replicated player data is accepted only when its field name
+        -- is an exact, unambiguous wallet/cash/money key.
+        scanAttributes(player)
         scanValues(player)
-        scanValues(character)
+
+        if ambiguous then
+            return nil
+        end
         return bestAmount
     end
 
     local function getPlayerMoney(player, character, data)
         local now = os.clock()
         if now >= data.MoneyRefreshAt then
-            data.MoneyValue = findPlayerMoney(player, character)
+            data.MoneyValue = findPlayerMoney(player)
             data.MoneyRefreshAt = now + 20
         end
         return data.MoneyValue
