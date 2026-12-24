@@ -1,22 +1,22 @@
 -- FAST ROB | theme manager
 return function()
     local accents = {
-        PURPLE = Color3.fromRGB(163, 105, 255),
+        PURPLE = Color3.fromRGB(213, 143, 255),
         PINK = Color3.fromRGB(255, 105, 202),
         CYAN = Color3.fromRGB(91, 201, 255),
         RED = Color3.fromRGB(255, 88, 108),
     }
 
     local theme = {
-        Background = Color3.fromRGB(12, 9, 19),
-        Sidebar = Color3.fromRGB(15, 11, 24),
-        Panel = Color3.fromRGB(22, 17, 34),
-        Panel2 = Color3.fromRGB(33, 25, 50),
-        Hover = Color3.fromRGB(48, 35, 70),
-        Border = Color3.fromRGB(69, 53, 96),
+        Background = Color3.fromRGB(11, 10, 23),
+        Sidebar = Color3.fromRGB(16, 14, 32),
+        Panel = Color3.fromRGB(25, 21, 42),
+        Panel2 = Color3.fromRGB(45, 36, 67),
+        Hover = Color3.fromRGB(75, 46, 103),
+        Border = Color3.fromRGB(107, 87, 138),
         Text = Color3.fromRGB(249, 246, 255),
-        Soft = Color3.fromRGB(191, 180, 214),
-        Muted = Color3.fromRGB(132, 119, 158),
+        Soft = Color3.fromRGB(220, 213, 239),
+        Muted = Color3.fromRGB(174, 163, 199),
         Good = Color3.fromRGB(111, 231, 170),
         Bad = Color3.fromRGB(255, 96, 116),
         AccentName = "PURPLE",
