@@ -358,6 +358,39 @@ function Components.new(api)
             return input
         end
 
+        function obj:AddLogViewer(labelText, height)
+            local r = row(height or 190)
+            U.Label(r, {
+                Position = UDim2.fromOffset(2, 0),
+                Size = UDim2.new(1, -4, 0, 18),
+                Text = labelText,
+                TextSize = 10,
+                TextColor3 = Theme.Soft,
+            })
+            local output = U.New("TextBox", r, {
+                Position = UDim2.fromOffset(2, 21),
+                Size = UDim2.new(1, -4, 1, -23),
+                BackgroundColor3 = Theme.Panel2,
+                BorderSizePixel = 0,
+                ClearTextOnFocus = false,
+                MultiLine = true,
+                TextEditable = false,
+                TextWrapped = false,
+                TextXAlignment = Enum.TextXAlignment.Left,
+                TextYAlignment = Enum.TextYAlignment.Top,
+                Text = "",
+                Font = Enum.Font.Code,
+                TextSize = 9,
+                TextColor3 = Theme.Text,
+            })
+            U.Corner(output, 5)
+            U.Stroke(output, Theme.Border, 0.25, 1)
+            return { SetText = function(_, value)
+                output.Text = tostring(value or "")
+                output.CursorPosition = -1
+            end }
+        end
+
         function obj:AddButton(labelText, buttonText, callback, danger)
             local r = row(33)
             U.Label(r, {
