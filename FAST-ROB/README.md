@@ -6,7 +6,7 @@ Modular Roblox client UI and client-side features. Designed for controlled/priva
 - Fast Rob — Place ID `111106904841845`.
 - ROB RUNNER — Place ID `139717965046492`.
 
-The shared interface, camera FOV, player ESP, and camera-aim modules receive the detected experience through `api.Game`. This is experience recognition and shared-module routing, not confirmation that every game-specific mechanic has been validated in a live server. Weapon firing logic is not currently implemented in the client.
+The loader recognizes these Place IDs and exposes the detected experience as `api.Game` to client modules. Existing UI, camera FOV, player ESP, and camera-aim code remains shared and has not yet been live-tested in ROB RUNNER. Weapon firing logic and Silent Aim are not implemented.
 
 ## Interface 1.3.10
 - Premium dark-purple interface with responsive scaling, animated navigation, hover states and notifications.
