@@ -2,7 +2,7 @@
 
 Modular Roblox client UI and client-side features. Designed for controlled/private test experiences.
 
-## Interface 1.3.10
+## Client 1.3.19
 - Premium dark-purple interface with responsive scaling, animated navigation, hover states and notifications.
 - Compact animated black-purple hotbar centered at the top when minimized.
 - Hotbar FPS display, OPEN MENU, and Twitch/Telegram links.
@@ -12,6 +12,7 @@ Modular Roblox client UI and client-side features. Designed for controlled/priva
 
 ## Features
 - COMBAT: camera Aimbot with activation key, FOV, 0–100 smoothness, target part, sticky target and visibility check. No Team Check in Aimbot.
+- COMBAT diagnostics: optional passive Remote Inspector for Fast Rob (Place ID `111106904841845`). It logs outgoing RemoteEvent/RemoteFunction calls and forwards them unchanged.
 - RAGE: local spinbot.
 - VISUALS: player ESP for all players, with viewport-aligned boxes, names, replicated player cash labels (20-second refresh), distance, health bars and Chams.
 - WORLD: live camera FOV control. Original camera FOV is restored when disabled or unloaded.
@@ -36,7 +37,8 @@ MELOW1N/
     │   ├── CameraFOV.lua
     │   ├── Rage.lua
     │   ├── MoneyHUD.lua
-    │   └── PlayerESP.lua
+    │   ├── PlayerESP.lua
+    │   └── RemoteInspector.lua
     ├── Legacy/
     │   └── fast_rob_hvh.lua
     ├── Pages/
