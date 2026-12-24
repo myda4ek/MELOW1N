@@ -17,7 +17,7 @@ if not player then error("MELON X: LocalPlayer unavailable") end
 if type(loadstring) ~= "function" then error("MELON X: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.3.40"
+local REVISION = "1.3.41"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
