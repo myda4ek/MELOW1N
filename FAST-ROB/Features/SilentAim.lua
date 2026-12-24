@@ -208,7 +208,6 @@ return function(api, ui)
         highlight.Enabled = true
 
         targetRing.Position = UDim2.fromOffset(target.Screen.X, target.Screen.Y)
-        targetRingStrokeColor = api.Theme.Accent
         targetStroke.Color = api.Theme.Accent
         targetRing.Visible = true
 
