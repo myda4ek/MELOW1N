@@ -1,10 +1,13 @@
 -- FAST ROB | default client preferences
 return {
+    Language = "ENG",
     MenuKey = Enum.KeyCode.RightShift,
     AimKey = Enum.UserInputType.MouseButton2,
     AimPart = "Head",
+    Palette = "Velvet",
     AccentName = "PURPLE",
     UIScale = 1,
+    MenuTransparency = 9,
     Notifications = true,
 
     Aimbot = false,
@@ -34,6 +37,10 @@ return {
     WatermarkEnabled = true,
     MoneyHUD = false,
 
+    OwnTraces = false, EnemyTraces = false, HitRings = false,
+    OwnColor = "Theme", EnemyColor = "RED", RingColor = "GOLD",
+    TraceTime = 0.35, RingTime = 1.2,
+    SkyStyle = "Original", SnowEnabled = false, SnowRate = 100, SnowWind = true,
     Fullbright = false,
     RemoveFog = false,
     CustomFOV = false,
