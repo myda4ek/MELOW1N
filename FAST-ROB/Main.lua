@@ -17,7 +17,7 @@ if not player then error("MELON X: LocalPlayer unavailable") end
 if type(loadstring) ~= "function" then error("MELON X: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.3.41"
+local REVISION = "1.3.42"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
@@ -27,36 +27,35 @@ end
 local old = env.FASTROB_HVH_UI
 if old and type(old.Unload) == "function" then pcall(function() old:Unload() end) end
 
--- Draw the X as negative space so the underlying gradient stays visible.
+-- Four crystal strokes make a rounded X with a small diamond-shaped gap.
+-- The emblem is independent of external images and respects the selected accent.
 local function melon(parent, x, y, width, color, layer)
     local pieces = {}
-    local function strip(left, top, length, height, angle)
+    local wings = {
+        {-0.20, -0.15, 36}, {0.20, 0.15, 36},
+        {0.20, -0.15, -36}, {-0.20, 0.15, -36},
+    }
+    for _, wing in ipairs(wings) do
         local part = Instance.new("Frame")
-        part.BorderSizePixel = 0
+        part.Name = "CrystalX"
+        part.AnchorPoint = Vector2.new(0.5, 0.5)
+        part.Position = UDim2.fromOffset(x + width * (0.5 + wing[1]), y + width * (0.38 + wing[2]))
+        part.Size = UDim2.fromOffset(width * 0.37, math.max(2, width * 0.115))
+        part.Rotation = wing[3]
         part.BackgroundColor3 = color
-        part.Position = UDim2.fromOffset(x + left, y + top)
-        part.Size = UDim2.fromOffset(length, height)
-        part.Rotation = angle or 0
+        part.BorderSizePixel = 0
         part.ZIndex = layer
         part.Parent = parent
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(1, 0)
+        corner.Parent = part
         table.insert(pieces, part)
     end
-    local rx, ry = width/2, math.floor(width*0.38)
-    for row = 0, 2*ry-1 do
-        local t = math.abs((row+0.5)/ry-1)
-        local edge = rx*math.sqrt(1-t*t)
-        local cut = rx*(1.48*t-0.24*t*t)
-        local inner, outer = math.min(edge,cut-rx*0.23), cut+rx*0.23
-        if inner > 0 then strip(rx-inner,row,2*inner,1) end
-        if outer < edge then
-            strip(rx-edge,row,edge-outer,1)
-            strip(rx+outer,row,edge-outer,1)
-        end
-    end
-    strip(width*0.68,-width*0.044,width*0.18,width*0.09,-45)
     return pieces
 end
 local wordmark = 'MELON <font color="#D58FFF">X</font>'
+local introFontMedium = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal)
+local introFontBold = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Bold, Enum.FontStyle.Normal)
 
 local function createIntro()
     local parent
@@ -132,7 +131,7 @@ local function createIntro()
     title.BackgroundTransparency = 1
     title.RichText = true
     title.Text = wordmark
-    title.Font = Enum.Font.GothamBold
+    title.FontFace = introFontBold
     title.TextSize = 22
     title.TextColor3 = Color3.fromRGB(250, 246, 255)
     title.Parent = card
@@ -143,7 +142,7 @@ local function createIntro()
     subtitle.Size = UDim2.new(1, -30, 0, 15)
     subtitle.BackgroundTransparency = 1
     subtitle.Text = "INITIALIZING CLIENT"
-    subtitle.Font = Enum.Font.GothamMedium
+    subtitle.FontFace = introFontMedium
     subtitle.TextSize = 11
     subtitle.TextColor3 = Color3.fromRGB(167, 139, 204)
     subtitle.Parent = card
@@ -172,7 +171,7 @@ local function createIntro()
     status.Size = UDim2.new(1, -85, 0, 18)
     status.BackgroundTransparency = 1
     status.Text = "PREPARING MODULES..."
-    status.Font = Enum.Font.GothamMedium
+    status.FontFace = introFontMedium
     status.TextSize = 10
     status.TextColor3 = Color3.fromRGB(151, 133, 178)
     status.TextXAlignment = Enum.TextXAlignment.Left
@@ -184,7 +183,7 @@ local function createIntro()
     percent.Size = UDim2.fromOffset(48, 18)
     percent.BackgroundTransparency = 1
     percent.Text = "0%"
-    percent.Font = Enum.Font.GothamMedium
+    percent.FontFace = introFontMedium
     percent.TextSize = 10
     percent.TextColor3 = Color3.fromRGB(202, 171, 255)
     percent.TextXAlignment = Enum.TextXAlignment.Right
