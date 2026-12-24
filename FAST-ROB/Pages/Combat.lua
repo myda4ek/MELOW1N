@@ -11,6 +11,19 @@ return function(api, ui)
     target:AddKeybind("Aim key", "AimKey")
     target:Finish()
 
+    local diagnostics = ui:CreateSection("COMBAT", 2, "DIAGNOSTICS", "FAST ROB REMOTE CALL LOGGER")
+    diagnostics:AddToggle("Remote inspector", "RemoteInspector", false, function(value)
+        if api.SetRemoteInspector then
+            api.SetRemoteInspector(value)
+        end
+    end)
+    diagnostics:AddButton("Clear remote log counters", "CLEAR", function()
+        if api.ClearRemoteInspector then
+            api.ClearRemoteInspector()
+        end
+    end)
+    diagnostics:Finish()
+
     local help = ui:CreateSection("COMBAT", 2, "CONTROL", "CAMERA AIMBOT")
     help:AddButton("Reset aim settings", "RESET", function()
         api.Config.Aimbot = false
