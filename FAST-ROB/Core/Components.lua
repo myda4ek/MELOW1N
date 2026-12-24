@@ -1,4 +1,4 @@
--- FAST ROB | reusable card controls
+-- MELON X | reusable card controls
 local Components = {}
 
 function Components.new(api)
@@ -75,16 +75,29 @@ function Components.new(api)
         end)
 
         local obj = {}
-        local function row(height)
-            return U.New("Frame", rows, {
+        local labels = {}
+        function obj:Filter(query)
+            local all = query == "" or title:lower():find(query, 1, true)
+            local any = false
+            for item, name in pairs(labels) do
+                item.Visible = all ~= nil or name:find(query, 1, true) ~= nil
+                any = any or item.Visible
+            end
+            card.Visible = any
+            return any
+        end
+        local function row(height, label)
+            local item = U.New("Frame", rows, {
                 Size = UDim2.new(1, 0, 0, height),
                 BackgroundTransparency = 1,
             })
+            labels[item] = label:lower()
+            return item
         end
 
         function obj:AddToggle(labelText, key, defaultValue, callback)
             if Config[key] == nil then Config[key] = defaultValue == true end
-            local r = row(29)
+            local r = row(29, labelText)
             local label = U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(1, -58, 1, 0),
@@ -141,7 +154,7 @@ function Components.new(api)
         function obj:AddSlider(labelText, key, minValue, maxValue, defaultValue, step, callback)
             step = step or 1
             if Config[key] == nil then Config[key] = defaultValue end
-            local r = row(47)
+            local r = row(47, labelText)
             local label = U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(1, -65, 0, 17),
@@ -242,7 +255,7 @@ function Components.new(api)
 
         function obj:AddDropdown(labelText, key, values, defaultValue, callback)
             if Config[key] == nil then Config[key] = defaultValue or values[1] end
-            local r = row(30)
+            local r = row(30, labelText)
             U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(0.48, 0, 1, 0),
@@ -285,7 +298,7 @@ function Components.new(api)
 
         function obj:AddKeybind(labelText, key)
             if Config[key] == nil then Config[key] = Enum.KeyCode.Insert end
-            local r = row(30)
+            local r = row(30, labelText)
             U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(0.48, 0, 1, 0),
@@ -320,7 +333,7 @@ function Components.new(api)
 
 
         function obj:AddTextbox(labelText, defaultValue, placeholderText, callback)
-            local r = row(34)
+            local r = row(34, labelText)
             U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(0.43, 0, 1, 0),
@@ -363,7 +376,7 @@ function Components.new(api)
         end
 
         function obj:AddLogViewer(labelText, height)
-            local r = row(height or 190)
+            local r = row(height or 190, labelText)
             U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(1, -4, 0, 18),
@@ -396,7 +409,7 @@ function Components.new(api)
         end
 
         function obj:AddButton(labelText, buttonText, callback, danger)
-            local r = row(33)
+            local r = row(33, labelText)
             U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(1, -94, 1, 0),
