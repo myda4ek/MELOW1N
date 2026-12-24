@@ -17,6 +17,9 @@ return {
     SilentAim = false,
     SilentAimWallCheck = true,
     SilentAimFOV = 130,
+    SilentAimPart = "Head",
+    SilentAimPriority = "Closest to Crosshair",
+    SilentAimShowFOV = true,
 
     PlayerESP = false,
     Boxes = true,
