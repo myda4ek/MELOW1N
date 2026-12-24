@@ -2,6 +2,12 @@
 
 Modular Roblox client UI and client-side features. Designed for controlled/private test experiences.
 
+## Client 1.3.42
+- Nunito font with rounded glyphs and consistent medium/bold weights throughout the client and startup.
+- New four-stroke crystal X icon for the sidebar, dashboard, top dock, and splash.
+- Global settings search in the menu header, searching all feature tabs and opening the matching control.
+- Existing pages and settings remain compatible.
+
 ## Client 1.3.19
 - Premium dark-purple interface with responsive scaling, animated navigation, hover states and notifications.
 - Compact animated black-purple hotbar centered at the top when minimized.
