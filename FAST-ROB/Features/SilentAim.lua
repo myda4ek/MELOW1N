@@ -23,12 +23,23 @@ return function(api, ui)
     state.Ui = ui
     state.Bypass = false
 
+    local function getGuiParent()
+        if type(gethui) == "function" then
+            local ok, parent = pcall(gethui)
+            if ok and parent then return parent end
+        end
+        local ok, core = pcall(function() return game:GetService("CoreGui") end)
+        if ok and core then return core end
+        return LocalPlayer:WaitForChild("PlayerGui")
+    end
+
     local ringGui = Instance.new("ScreenGui")
     ringGui.Name = "FASTROB_SILENT_FOV"
     ringGui.ResetOnSpawn = false
     ringGui.IgnoreGuiInset = true
-    ringGui.DisplayOrder = 996
-    ringGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    ringGui.DisplayOrder = 1001
+    ringGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    ringGui.Parent = getGuiParent()
 
     local ring = Instance.new("Frame")
     ring.Name = "SilentFOV"
@@ -169,11 +180,11 @@ return function(api, ui)
     api.SetSilentAim = function(enabled)
         if enabled then
             local ok = install()
-            Config.SilentAim = ok
+            Config.SilentAim = true
             if ok then
                 ui:Notify("Silent Aim enabled", api.Theme.Accent)
             else
-                ui:RefreshControls()
+                ui:Notify("FOV preview enabled; Raycast hook unavailable", api.Theme.Muted)
             end
             return ok
         end
@@ -184,7 +195,7 @@ return function(api, ui)
     end
 
     local render = RunService.RenderStepped:Connect(function()
-        if not api.Alive or not Config.SilentAim or ui:IsVisible() then
+        if not api.Alive or not Config.SilentAim then
             ring.Visible = false
             return
         end
