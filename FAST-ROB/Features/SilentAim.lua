@@ -22,6 +22,11 @@ return function(api, ui)
     state.Api = api
     state.Ui = ui
     state.Bypass = false
+    -- The __namecall hook survives script reloads, so always read the
+    -- current Config table instead of the table captured by the first load.
+    state.GetConfig = function()
+        return state.Api and state.Api.Config or Config
+    end
 
     local function getGuiParent()
         if type(gethui) == "function" then
@@ -61,11 +66,12 @@ return function(api, ui)
     rayParams.FilterType = Enum.RaycastFilterType.Exclude
 
     local function getTarget(origin)
+        local activeConfig = state.GetConfig and state.GetConfig() or Config
         local camera = Workspace.CurrentCamera
         if not camera then return nil end
         local mouse = UIS:GetMouseLocation()
-        local fov = tonumber(Config.SilentAimFOV) or 130
-        local priority = Config.SilentAimPriority or "Closest to Crosshair"
+        local fov = tonumber(activeConfig.SilentAimFOV) or 130
+        local priority = activeConfig.SilentAimPriority or "Closest to Crosshair"
         local localCharacter = LocalPlayer.Character
         local localRoot = localCharacter and localCharacter:FindFirstChild("HumanoidRootPart")
         local best, bestScore = nil, math.huge
@@ -74,14 +80,14 @@ return function(api, ui)
             if player ~= LocalPlayer then
                 local character = player.Character
                 local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-                local part = character and character:FindFirstChild(Config.SilentAimPart or "Head")
+                local part = character and character:FindFirstChild(activeConfig.SilentAimPart or "Head")
                 if humanoid and humanoid.Health > 0 and part and part:IsA("BasePart") then
                     local screen, onScreen = camera:WorldToViewportPoint(part.Position)
                     if onScreen then
                         local screenDistance = (Vector2.new(screen.X, screen.Y) - mouse).Magnitude
                         if screenDistance <= fov then
                             local visible = true
-                            if Config.SilentAimWallCheck then
+                            if activeConfig.SilentAimWallCheck then
                                 rayParams.FilterDescendantsInstances = { localCharacter }
                                 state.Bypass = true
                                 local checkOrigin = origin or camera.CFrame.Position
@@ -141,9 +147,10 @@ return function(api, ui)
             local okMethod, methodValue = pcall(getMethod)
             if okMethod then method = methodValue end
 
+            local activeConfig = state.GetConfig and state.GetConfig() or Config
             if state.Active and not state.Bypass and state.Api and state.Api.Alive
                 and method == "Raycast" and object == Workspace
-                and Config.SilentAim and not state.Ui:IsVisible() then
+                and activeConfig.SilentAim and state.Ui and not state.Ui:IsVisible() then
                 local args = pack(...)
                 local origin, direction = args[1], args[2]
                 if typeof(origin) == "Vector3" and typeof(direction) == "Vector3"
