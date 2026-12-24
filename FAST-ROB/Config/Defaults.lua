@@ -14,6 +14,9 @@ return {
     AimFOV = 130,
     AimSmoothness = 35,
     RemoteInspector = false,
+    SilentAim = false,
+    SilentAimWallCheck = true,
+    SilentAimFOV = 130,
 
     PlayerESP = false,
     Boxes = true,
