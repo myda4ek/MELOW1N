@@ -17,7 +17,7 @@ if not player then error("FAST ROB: LocalPlayer unavailable") end
 if type(loadstring) ~= "function" then error("FAST ROB: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.3.19"
+local REVISION = "1.3.20"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
@@ -219,7 +219,7 @@ end
 
 local intro = createIntro()
 local loadedModules = 0
-local TOTAL_MODULES = 16
+local TOTAL_MODULES = 17
 
 local function loadModule(path)
     local ok, source = pcall(function()
@@ -266,8 +266,18 @@ local api = {
         LocalPlayer = player,
     },
     Alive = true,
+    TestLogs = {},
 }
+api.LogTest = function(message)
+    local line = "[" .. os.date("%H:%M:%S") .. "] " .. tostring(message)
+    table.insert(api.TestLogs, line)
+    while #api.TestLogs > 100 do table.remove(api.TestLogs, 1) end
+    if api.TestLogViewer then
+        pcall(function() api.TestLogViewer:SetText(table.concat(api.TestLogs, "\n")) end)
+    end
+end
 ConfigStore:Start(api)
+api.LogTest("FAST ROB v" .. REVISION .. " startup")
 
 local components = ComponentsFactory.new(api)
 local ui = WindowFactory.new(api, components)
@@ -278,16 +288,19 @@ local pages = {
     "Pages/World.lua",
     "Pages/Config.lua",
     "Pages/Settings.lua",
+    "Pages/Test.lua",
 }
 for _, path in ipairs(pages) do
     local ok, message = pcall(function()
         local build = loadModule(path)
         if type(build) ~= "function" then error("page must return a function") end
         build(api, ui)
+        api.LogTest("Page loaded: " .. path)
     end)
     if not ok then
         ui:Unload()
         intro:Finish()
+        api.LogTest("ERROR page " .. path .. ": " .. tostring(message))
         error("FAST ROB: page error " .. path .. ": " .. tostring(message))
     end
 end
@@ -327,6 +340,7 @@ end
 intro:SetProgress(1, "CLIENT READY")
 intro:Finish()
 env.FASTROB_HVH_UI = ui
+api.LogTest("Client ready")
 print("[FAST ROB] Modular Purple UI v" .. REVISION .. " loaded")
 print("[FAST ROB] Menu key: " .. Config.MenuKey.Name)
 return ui
