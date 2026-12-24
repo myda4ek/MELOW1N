@@ -29,7 +29,7 @@ return function(HttpService, executorEnv)
     end
 
     local function pack(config)
-        local result = {}
+        local result = { noclipKeyVersion = 2 }
         for key, value in pairs(config) do
             local kind = typeof(value)
             if kind == "EnumItem" then
@@ -51,6 +51,9 @@ return function(HttpService, executorEnv)
                 local enumValue = enumType and enumType[value.name]
                 if typeof(defaultValue) == "EnumItem" and enumValue and typeof(enumValue) == "EnumItem"
                     and enumValue.EnumType == defaultValue.EnumType then
+                    if key == "NoclipKey" and data.noclipKeyVersion == nil and enumValue == Enum.KeyCode.N then
+                        enumValue = defaultValue
+                    end
                     config[key] = enumValue
                     count = count + 1
                 end
