@@ -151,44 +151,6 @@ function Window.new(api, Components)
         TextColor3 = Theme.Muted,
     })
 
-    local profile = U.New("Frame", sidebar, {
-        AnchorPoint = Vector2.new(0, 1),
-        Position = UDim2.new(0, 11, 1, -12),
-        Size = UDim2.new(1, -22, 0, 60),
-        BackgroundColor3 = Theme.Panel,
-        BackgroundTransparency = 0.08,
-        BorderSizePixel = 0,
-        ZIndex = 4,
-    })
-    U.Corner(profile, 23)
-    local profileStroke = U.Stroke(profile, Theme.Border, 0.32, 1)
-    local profileDot = U.New("Frame", profile, {
-        Position = UDim2.fromOffset(12, 18),
-        Size = UDim2.fromOffset(7, 7),
-        BackgroundColor3 = Theme.Good,
-        BorderSizePixel = 0,
-        ZIndex = 5,
-    })
-    U.Corner(profileDot, 5)
-    U.Label(profile, {
-        Position = UDim2.fromOffset(27, 9),
-        Size = UDim2.new(1, -35, 0, 17),
-        Text = "XENO SESSION",
-        Font = Enum.Font.GothamBold,
-        TextSize = 11,
-        TextColor3 = Theme.Text,
-        ZIndex = 5,
-    })
-    U.Label(profile, {
-        Position = UDim2.fromOffset(27, 27),
-        Size = UDim2.new(1, -35, 0, 16),
-        Text = "CLIENT ACTIVE",
-        Font = Enum.Font.GothamMedium,
-        TextSize = 10,
-        TextColor3 = Theme.Muted,
-        ZIndex = 5,
-    })
-
     local marker = U.New("Frame", sidebar, {
         Position = UDim2.fromOffset(9, 127),
         Size = UDim2.new(1, -18, 0, 43),
@@ -322,7 +284,66 @@ function Window.new(api, Components)
         SETTINGS = "CLIENT / INTERFACE / CONFIGURATION",
     }
     local names = { "COMBAT", "RAGE", "VISUALS", "WORLD", "CONFIG", "SETTINGS" }
-    local icons = { "◈", "⚡", "◉", "◇", "▣", "⚙" }
+    -- Local line art keeps the navigation independent of font glyph coverage.
+    local function drawIcon(button, name)
+        local canvas = U.New("Frame", button, {
+            Position = UDim2.new(0, 14, 0.5, -10), Size = UDim2.fromOffset(20, 20),
+            BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 7,
+        })
+        local lines, rings = {}, {}
+        local function path(points)
+            for i = 1, #points - 2, 2 do
+                local x, y = points[i], points[i+1]
+                local dx, dy = points[i+2]-x, points[i+3]-y
+                local line = U.New("Frame", canvas, {
+                    AnchorPoint = Vector2.new(0.5, 0.5),
+                    Position = UDim2.fromOffset(x+dx/2, y+dy/2),
+                    Size = UDim2.fromOffset(math.sqrt(dx*dx + dy*dy)+1, 1.6),
+                    Rotation = math.deg(math.atan2(dy, dx)), BorderSizePixel = 0,
+                    BackgroundColor3 = Theme.Accent, ZIndex = 7,
+                })
+                U.Corner(line, 1)
+                table.insert(lines, line)
+            end
+        end
+        local function ring(x, y, radius)
+            local circle = U.New("Frame", canvas, {
+                Position = UDim2.fromOffset(x-radius, y-radius),
+                Size = UDim2.fromOffset(2*radius, 2*radius),
+                BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 7,
+            })
+            U.Corner(circle, radius)
+            table.insert(rings, U.Stroke(circle, Theme.Accent, 0, 1.6))
+        end
+        if name == "COMBAT" then
+            ring(10,10,7)
+            path({1,10,5,10}) path({15,10,19,10})
+            path({10,1,10,5}) path({10,15,10,19})
+            path({9.5,10,10.5,10})
+        elseif name == "RAGE" then
+            path({12,1,3,12,9,12,8,19,17,8,11,8,12,1})
+        elseif name == "VISUALS" then
+            path({1,10,4,6,7,4.5,10,4,13,4.5,16,6,19,10,16,14,13,15.5,10,16,7,15.5,4,14,1,10})
+            ring(10,10,2.8)
+        elseif name == "WORLD" then
+            ring(10,10,8)
+            path({2,10,18,10})
+            path({10,2,7.5,6,7,10,7.5,14,10,18,12.5,14,13,10,12.5,6,10,2})
+        elseif name == "CONFIG" then
+            path({2,5,3,4,8,4,10,6,17,6,18,7,18,15,17,16,3,16,2,15,2,5})
+            path({2,9,18,9})
+        elseif name == "SETTINGS" then
+            for i, x in ipairs({7,13,7}) do
+                local y = i*6-2
+                path({2,y,x-2,y}) path({x+2,y,18,y})
+                ring(x,y,2)
+            end
+        end
+        return function(color)
+            for _, line in ipairs(lines) do line.BackgroundColor3 = color end
+            for _, stroke in ipairs(rings) do stroke.Color = color end
+        end
+    end
 
     for _, name in ipairs(names) do
         local root = U.New("Frame", content, {
@@ -371,7 +392,7 @@ function Window.new(api, Components)
         for tabName, tab in pairs(tabs) do
             local active = tabName == name
             tab.Label.TextColor3 = active and Theme.Text or Theme.Muted
-            tab.Icon.TextColor3 = active and Theme.Text or Theme.Accent
+            tab.TintIcon(active and Theme.Text or Theme.Accent)
             tab.Stroke.Transparency = active and 0.72 or 1
             if active then
                 pages[tabName].Root.Visible = true
@@ -406,15 +427,7 @@ function Window.new(api, Components)
         })
         U.Corner(button, 22)
         local tabStroke = U.Stroke(button, Theme.Accent, 1, 1)
-        local icon = U.Label(button, {
-            Position = UDim2.fromOffset(12, 0),
-            Size = UDim2.fromOffset(22, 39),
-            Text = icons[index],
-            Font = Enum.Font.GothamBold,
-            TextSize = 15,
-            TextColor3 = Theme.Accent,
-            ZIndex = 7,
-        })
+        local tintIcon = drawIcon(button, name)
         local label = U.Label(button, {
             Position = UDim2.fromOffset(43, 0),
             Size = UDim2.new(1, -48, 1, 0),
@@ -424,20 +437,20 @@ function Window.new(api, Components)
             TextColor3 = Theme.Muted,
             ZIndex = 7,
         })
-        tabs[name] = { Button = button, Icon = icon, Label = label, Y = y, Stroke = tabStroke }
+        tabs[name] = { Button = button, TintIcon = tintIcon, Label = label, Y = y, Stroke = tabStroke }
         button.Activated:Connect(function() showTab(name) end)
         button.MouseEnter:Connect(function()
             if currentTab ~= name then
                 U.Tween(TweenService, button, 0.16, { BackgroundTransparency = 0.82 })
                 U.Tween(TweenService, label, 0.16, { TextColor3 = Theme.Soft })
-                U.Tween(TweenService, icon, 0.16, { TextColor3 = Theme.Text })
+                tintIcon(Theme.Text)
             end
         end)
         button.MouseLeave:Connect(function()
             if currentTab ~= name then
                 U.Tween(TweenService, button, 0.16, { BackgroundTransparency = 1 })
                 U.Tween(TweenService, label, 0.16, { TextColor3 = Theme.Muted })
-                U.Tween(TweenService, icon, 0.16, { TextColor3 = Theme.Accent })
+                tintIcon(Theme.Accent)
             end
         end)
     end
@@ -886,7 +899,6 @@ function Window.new(api, Components)
         markerLine.BackgroundColor3 = Theme.Accent
         brandCaption.TextColor3 = Theme.Accent
         for _, stripe in ipairs(wings) do stripe.BackgroundColor3 = Theme.Accent end
-        profileStroke.Color = Theme.Border
         watermarkEdge.BackgroundColor3 = Theme.Accent
         for _, tab in pairs(tabs) do
             tab.Stroke.Color = Theme.Accent
@@ -895,7 +907,7 @@ function Window.new(api, Components)
         for name, tab in pairs(tabs) do
             local active = name == currentTab
             tab.Label.TextColor3 = active and Theme.Text or Theme.Muted
-            tab.Icon.TextColor3 = active and Theme.Text or Theme.Accent
+            tab.TintIcon(active and Theme.Text or Theme.Accent)
             tab.Stroke.Transparency = active and 0.72 or 1
         end
         for _, page in pairs(pages) do
