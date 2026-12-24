@@ -12,6 +12,9 @@ local translations = {
     ["PURPLE EDITION"] = "ИНТЕРФЕЙС",
     ["MELON X  /  CONTROL CENTER"] = "MELON X  /  ПАНЕЛЬ УПРАВЛЕНИЯ",
     ["Search settings"] = "Поиск настроек",
+    ["Search all settings"] = "Поиск по всем настройкам",
+    ["GLOBAL SEARCH"] = "ГЛОБАЛЬНЫЙ ПОИСК",
+    ["No matches across pages"] = "Во всех разделах ничего не найдено",
     ["No matching settings"] = "Ничего не найдено",
     ["Customize"] = "Оформление",
     ["Back to Home"] = "На главную",
@@ -177,6 +180,14 @@ function U.SearchTerms(label)
     return U.Fold(label.." "..(translations[label] or ""))
 end
 
+-- Smooth native Nunito typography. Leave the original font as a fallback.
+local function nunito(weight)
+    local ok, face = pcall(Font.new, "rbxasset://fonts/families/Nunito.json", weight, Enum.FontStyle.Normal)
+    return ok and face or nil
+end
+local nunitoMedium = nunito(Enum.FontWeight.Medium)
+local nunitoBold = nunito(Enum.FontWeight.Bold)
+
 function U.New(className, parent, props)
     local object = Instance.new(className)
     for key, value in pairs(props or {}) do
@@ -188,6 +199,13 @@ function U.New(className, parent, props)
         object.TextTruncate = Enum.TextTruncate.AtEnd
         object.TextWrapped = true
         object.Font = props.Font == Enum.Font.GothamBold and Enum.Font.SourceSansBold or Enum.Font.SourceSansSemibold
+    end
+    if className == "TextLabel" or className == "TextButton" or className == "TextBox" then
+        local requested = props and props.Font
+        local bold = requested == Enum.Font.GothamBold or requested == Enum.Font.SourceSansBold
+            or requested == Enum.Font.GothamBlack
+        local face = bold and nunitoBold or nunitoMedium
+        if face then object.FontFace = face end
     end
     object.Parent = parent
     return object
