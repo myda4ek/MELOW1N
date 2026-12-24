@@ -6,6 +6,8 @@ function Window.new(api, Components)
     local S, TweenService = api.Services, api.Services.TweenService
     local UIS, RunService = S.UserInputService, S.RunService
 
+    U.SetLanguage(Config.Language)
+    Theme:UsePalette(Config.Palette,Config.AccentName)
     local savedMouseIconEnabled, savedMouseBehavior
     local cursorOverrideActive = false
     local cursorStepBound = false
@@ -88,7 +90,7 @@ function Window.new(api, Components)
     window.BackgroundTransparency = 0.09
     windowStroke.Color = snow
     local rimGradient = U.Gradient(windowStroke, Color3.fromRGB(176,175,255), Theme.Accent, 12)
-    U.Gradient(window, Color3.fromRGB(13,14,31), Color3.fromRGB(49,19,65), 22)
+    local surface = U.Gradient(window, Color3.fromRGB(13,14,31), Color3.fromRGB(49,19,65), 22)
     local windowScale = U.New("UIScale", window, { Scale = 0.94 })
     local shadowScale = U.New("UIScale", shadow, { Scale = 0.94 })
     local function fitScale(value)
@@ -108,7 +110,7 @@ function Window.new(api, Components)
     })
     U.Corner(sidebar, 26)
     local emblemParts = api.Melon(sidebar, 17, 23, 38, Theme.Accent, 5)
-    U.Label(sidebar, {
+    local sideBrand = U.Label(sidebar, {
         Position = UDim2.fromOffset(65, 16),
         Size = UDim2.fromOffset(110, 24),
         Text = api.Wordmark, RichText = true,
@@ -150,7 +152,7 @@ function Window.new(api, Components)
     })
     U.Corner(marker, 22)
     marker.BackgroundColor3 = snow
-    U.Gradient(marker, Theme.Panel2, Theme.Hover, 0)
+    local markerFill = U.Gradient(marker, Theme.Panel2, Theme.Hover, 0)
     local markerStroke = U.Stroke(marker, Theme.Accent, 0.55, 1)
     local markerLine = U.New("Frame", marker, {
         Position = UDim2.fromOffset(156, 19),
@@ -175,17 +177,12 @@ function Window.new(api, Components)
     headerStroke.Color = Theme.Accent
     local band = U.Gradient(header, Theme.Background, Theme.Panel2, 0)
     local function tintBand()
-        band.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(36,17,34)),
-            ColorSequenceKeypoint.new(0.39, Color3.fromRGB(13,14,31)),
-            ColorSequenceKeypoint.new(0.70, Color3.fromRGB(31,19,56)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(65,6,78):Lerp(Theme.Accent,0.18)),
-        })
+        band.Color = Theme.Band
     end
     tintBand()
-    U.Label(header, {
+    local headerBrand = U.Label(header, {
         Position = UDim2.fromOffset(17, 7),
-        Size = UDim2.new(0.7, 0, 0, 13),
+        Size = UDim2.fromOffset(235,13),
         Text = "MELON X  /  CONTROL CENTER",
         Font = Enum.Font.GothamMedium,
         TextSize = 10,
@@ -193,7 +190,7 @@ function Window.new(api, Components)
     })
     local pageTitle = U.Label(header, {
         Position = UDim2.fromOffset(16, 26),
-        Size = UDim2.new(0.55, 0, 0, 24),
+        Size = UDim2.fromOffset(235,24),
         Text = "HOME",
         Font = Enum.Font.GothamBold,
         TextSize = 17,
@@ -209,8 +206,8 @@ function Window.new(api, Components)
         Position=UDim2.fromOffset(13,10),Size=UDim2.fromOffset(11,11),BackgroundTransparency=1,ZIndex=8,
     })
     U.Corner(lens,6)
-    U.Stroke(lens,Theme.Accent,0,1.5)
-    U.New("Frame",searchBox,{Position=UDim2.fromOffset(22,22),Size=UDim2.fromOffset(7,2),
+    local lensRing = U.Stroke(lens,Theme.Accent,0,1.5)
+    local handle = U.New("Frame",searchBox,{Position=UDim2.fromOffset(22,22),Size=UDim2.fromOffset(7,2),
         Rotation=45, BackgroundColor3=Theme.Accent, BorderSizePixel=0, ZIndex=8})
     local search = U.New("TextBox",searchBox,{
         Position=UDim2.fromOffset(36,0), Size=UDim2.fromOffset(208,34), Text="",
@@ -218,6 +215,13 @@ function Window.new(api, Components)
         TextXAlignment=Enum.TextXAlignment.Left, Font=Enum.Font.GothamMedium, TextSize=13,
         TextColor3=Theme.Text, PlaceholderColor3=Theme.Muted, ZIndex=8,
     })
+    local language = U.Button(header,{
+        Position=UDim2.new(1,-418,0.5,-17),Size=UDim2.fromOffset(64,34),
+        Text=Config.Language,TextSize=13,Font=Enum.Font.GothamBold,
+        BackgroundColor3=Theme.Panel2,TextColor3=Theme.Accent,ZIndex=8,
+    })
+    U.Corner(language,17)
+    local langEdge = U.Stroke(language,Theme.Accent,0.52,1)
     local hideButton = U.Button(header, {
         Position = UDim2.new(1, -62, 0.5, -12),
         Size = UDim2.fromOffset(23, 24),
@@ -236,7 +240,7 @@ function Window.new(api, Components)
     })
     local dragHandle = U.New("Frame", header, {
         Position = UDim2.fromOffset(0, 0),
-        Size = UDim2.new(0, 340, 1, 0),
+        Size = UDim2.new(0, 254, 1, 0),
         BackgroundTransparency = 1,
         Active = true,
         ZIndex = 6,
@@ -354,32 +358,158 @@ function Window.new(api, Components)
     end
 
     local home = pages.HOME.Root
-    local function panel(x, y, w, h, tint)
-        local box = U.New("Frame", home, {
+    local dashboard = U.New("Frame",home,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1})
+    local prefs = U.New("Frame",home,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Visible=false})
+    local customize = U.Button(header,{
+        Position=UDim2.new(1,-234,0.5,-17),Size=UDim2.fromOffset(146,34),
+        BackgroundColor3=Theme.Panel2,Text="Customize",TextColor3=Theme.Text,
+        Font=Enum.Font.GothamBold,TextSize=13,ZIndex=7,
+    })
+    U.Corner(customize,17)
+    U.Stroke(customize,Theme.Border,0.25,1)
+    local recent, recentButtons, keyLabels = {}, {}, {}
+    local function remember()
+        if currentTab == "HOME" then return end
+        local q = search.Text:match("^%s*(.-)%s*$")
+        if q == "" or #q > 80 then return end
+        for i,item in ipairs(recent) do
+            if item.tab == currentTab and U.Fold(item.query) == U.Fold(q) then
+                table.remove(recent,i)
+                break
+            end
+        end
+        table.insert(recent,1,{tab=currentTab,query=q})
+        recent[4] = nil
+    end
+    connect(search.FocusLost,remember)
+    local function transparency(value)
+        local pct = math.clamp(tonumber(value) or 9,0,60)
+        Config.MenuTransparency = pct
+        window.BackgroundTransparency = pct/100
+        shadow.BackgroundTransparency = 0.46 + (pct-9)*0.007
+    end
+    local function refreshPrefs()
+        if Theme.Palette ~= Config.Palette then Theme:UsePalette(Config.Palette,Config.AccentName) end
+        transparency(Config.MenuTransparency)
+        for key,row in pairs(keyLabels) do
+            local binding = Config[key]
+            row.Text = binding == Enum.UserInputType.MouseButton2 and "RMB" or (binding and binding.Name or "—")
+        end
+        for i,button in ipairs(recentButtons) do
+            local item = recent[i]
+            button.Visible = item ~= nil
+            if item then button.Text = "   " .. U.T(item.tab) .. "   /   " .. item.query end
+        end
+    end
+    table.insert(refreshers,refreshPrefs)
+    local function setPrefs(open)
+        dashboard.Visible, prefs.Visible = not open,open
+        customize.Text = U.T(open and "Back to Home" or "Customize")
+        if open then
+            self:RefreshControls()
+            prefs.Position = UDim2.fromOffset(0,10)
+            U.Tween(TweenService,prefs,0.24,{Position=UDim2.fromOffset(0,0)},Enum.EasingStyle.Quint)
+        end
+    end
+    connect(customize.Activated,function() setPrefs(not prefs.Visible) end)
+    local function resetAppearance()
+        for _,key in ipairs({"Palette","AccentName","MenuTransparency","UIScale"}) do Config[key] = api.Defaults[key] end
+        Theme:UsePalette(Config.Palette,Config.AccentName)
+        self:SetScale(Config.UIScale)
+        self:RefreshControls()
+    end
+    self.ResetAppearance = resetAppearance
+    local left = U.New("Frame",prefs,{Size=UDim2.fromOffset(350,512),BackgroundTransparency=1})
+    local style = Components.CreateSection(left,"Appearance","MENU AND DISPLAY")
+    style:AddDropdown("Accent","AccentName",Theme:GetAccentNames(),"PURPLE",function(value) Theme:SetAccent(value) end)
+    style:AddSlider("UI scale","UIScale",0.75,1.15,1,0.05,function(value) self:SetScale(value) end)
+    style:AddSlider("Transparency (%)","MenuTransparency",0,60,9,1,transparency)
+    style:AddButton("Reset appearance","RESET",resetAppearance)
+    style:Finish()
+    local quiet = U.Button(left,{Position=UDim2.fromOffset(0,292),Size=UDim2.fromOffset(342,48),
+        BackgroundColor3=Theme.Panel2,Text="",TextSize=13,Font=Enum.Font.GothamBold})
+    U.Corner(quiet,18)
+    local function refreshQuiet()
+        quiet.Text = U.T(Config.Notifications == false and "Quiet mode   •   On" or "Quiet mode   •   Off")
+        quiet.TextColor3 = Config.Notifications == false and Theme.Accent or Theme.Text
+    end
+    table.insert(refreshers,refreshQuiet)
+    connect(quiet.Activated,function()
+        Config.Notifications = Config.Notifications == false
+        self:RefreshControls()
+    end)
+    transparency(Config.MenuTransparency)
+    local tiles = {}
+    U.Label(left,{Position=UDim2.fromOffset(8,347),Size=UDim2.fromOffset(300,22),
+        Text="THEMES",TextSize=11,Font=Enum.Font.GothamBold,TextColor3=Theme.Muted})
+    for index,p in ipairs(Theme.Palettes) do
+        local name,accent = p[1],p[2]
+        local tile = U.Button(left,{
+            Position=UDim2.fromOffset(((index-1)%3)*116,378+math.floor((index-1)/3)*62),
+            Size=UDim2.fromOffset(110,54),BackgroundColor3=snow,Text="",
+        })
+        U.Corner(tile,15)
+        U.Gradient(tile,p[3],p[5],24)
+        local outline = U.Stroke(tile,Theme.Accents[accent],0.68,1)
+        local tag = U.Label(tile,{Position=UDim2.fromOffset(10,0),Size=UDim2.new(1,-26,1,0),
+            Text=name,TextSize=13,Font=Enum.Font.GothamBold,TextColor3=Theme.Text})
+        local dot = U.New("Frame",tile,{Position=UDim2.new(1,-17,0.5,-4),Size=UDim2.fromOffset(8,8),
+            BackgroundColor3=Theme.Accents[accent],BorderSizePixel=0})
+        U.Corner(dot,4)
+        local function paint()
+            local active = Theme.Palette == name
+            tag.TextColor3 = active and Theme.Accents[accent] or Theme.Text
+            outline.Thickness = active and 2 or 1
+            U.Tween(TweenService,outline,0.16,{Transparency=active and 0 or 0.68},Enum.EasingStyle.Quint)
+        end
+        tiles[index] = tile
+        connect(tile.MouseEnter,function()
+            U.Tween(TweenService,outline,0.16,{Transparency=0.1},Enum.EasingStyle.Quint)
+        end)
+        connect(tile.MouseLeave,paint)
+        connect(tile.Activated,function()
+            Config.Palette,Config.AccentName = name,accent
+            Theme:UsePalette(name,accent)
+            self:RefreshControls()
+        end)
+        addThemeRefresh(paint)
+        paint()
+    end
+    local function panel(x, y, w, h, tint,parent)
+        local box = U.New("Frame", parent or dashboard, {
             Position = UDim2.fromOffset(x,y), Size = UDim2.fromOffset(w,h),
             BackgroundColor3 = snow, BackgroundTransparency = 0.12, BorderSizePixel = 0,
         })
         U.Corner(box, 22)
-        U.Stroke(box, Theme.Border, 0.35, 1)
-        U.Gradient(box, tint or Color3.fromRGB(42,31,64), Color3.fromRGB(18,15,34), 28)
+        local edge = U.Stroke(box, Theme.Border, 0.35, 1)
+        local fill = U.Gradient(box,Theme.Panel2,Theme.Background,28)
+        local function recolor()
+            fill.Color = ColorSequence.new(tint and Theme.Highlight or Theme.Panel2,Theme.Background)
+            edge.Color = Theme.Border
+        end
+        addThemeRefresh(recolor)
+        recolor()
         return box
     end
     local function caption(parent,x,y,w,h,value,size,color)
-        return U.Label(parent, {
+        local label = U.Label(parent, {
             Position = UDim2.fromOffset(x,y), Size = UDim2.fromOffset(w,h),
             Text = value, TextSize = size, TextColor3 = color or Theme.Text,
             TextTruncate = Enum.TextTruncate.AtEnd, Font = Enum.Font.GothamBold,
         })
+        if color == Theme.Accent then addThemeRefresh(function() label.TextColor3 = Theme.Accent end) end
+        return label
     end
-    local hero = panel(2,2,700,154,Color3.fromRGB(88,39,116))
+    local hero = panel(2,2,700,154,true)
     local emblem = U.New("Frame",hero,{
         AnchorPoint = Vector2.new(0.5,0.5), Position = UDim2.fromOffset(80,80),
         Size = UDim2.fromOffset(92,68), BackgroundTransparency = 1,
     })
-    api.Melon(emblem,0,0,92,Color3.fromRGB(213,143,255),5)
+    local homeLogo = api.Melon(emblem,0,0,92,Color3.fromRGB(213,143,255),5)
     local zoom = U.New("UIScale",emblem,{Scale=1})
-    caption(hero,154,37,300,46,api.Wordmark,34).RichText = true
-    caption(hero,155,87,320,20,"Welcome, " .. S.LocalPlayer.DisplayName,14,Theme.Soft)
+    local homeBrand = caption(hero,154,37,300,46,api.Wordmark,34)
+    homeBrand.RichText = true
+    local greeting = caption(hero,155,87,320,20,"Welcome, " .. S.LocalPlayer.DisplayName,14,Theme.Soft)
     caption(hero,510,51,165,16,"SESSION TIME",11,Theme.Accent)
     local clock = caption(hero,510,73,170,34,"00:00:00",26)
     local chart = panel(2,172,700,218)
@@ -400,7 +530,7 @@ function Window.new(api, Components)
     local function updateHome(fps,ping)
         table.insert(history,fps)
         if #history > #bars then table.remove(history,1) end
-        if currentTab ~= "HOME" or not visible then return end
+        if currentTab ~= "HOME" or prefs.Visible or not visible then return end
         local t = math.floor(time()-started)
         clock.Text = string.format("%02d:%02d:%02d",math.floor(t/3600),math.floor(t/60)%60,t%60)
         rate.Text, latency.Text = fps .. " FPS", ping
@@ -417,7 +547,7 @@ function Window.new(api, Components)
     end
     local function filterPage()
         local page = pages[currentTab]
-        local query = search.Text:lower():match("^%s*(.-)%s*$")
+        local query = U.Fold(search.Text):match("^%s*(.-)%s*$")
         local found = false
         for _,section in ipairs(page.Sections) do
             if section:Filter(query) then found = true end
@@ -426,11 +556,35 @@ function Window.new(api, Components)
         empty.Visible = currentTab ~= "HOME" and query ~= "" and not found
     end
     connect(search:GetPropertyChangedSignal("Text"),filterPage)
+    local lastLanguage
+    local function translate()
+        if lastLanguage == Config.Language then return end
+        lastLanguage = Config.Language
+        U.SetLanguage(lastLanguage)
+        language.Text = lastLanguage
+        search.PlaceholderText = U.T("Search settings")
+        pageTitle.Text = U.T(currentTab)
+        customize.Text = U.T(prefs.Visible and "Back to Home" or "Customize")
+        greeting.Text = (lastLanguage == "RU" and "Привет, " or "Welcome, ") .. S.LocalPlayer.DisplayName
+        refreshQuiet()
+        refreshPrefs()
+        filterPage()
+    end
+    table.insert(refreshers,translate)
+    connect(language.Activated,function()
+        Config.Language = Config.Language=="RU" and "ENG" or "RU"
+        translate()
+        self:RefreshControls()
+    end)
 
     local function showTab(name)
         if not pages[name] or (currentTab == name and pages[name].Root.Visible) then return end
+        remember()
         currentTab = name
-        pageTitle.Text = name
+        customize.Visible = name == "HOME"
+        language.Position = UDim2.new(1,name=="HOME" and -308 or -418,0.5,-17)
+        setPrefs(false)
+        pageTitle.Text = U.T(name)
         searchBox.Visible = name ~= "HOME"
         if search.Text ~= "" then search.Text = "" end
         filterPage()
@@ -464,14 +618,52 @@ function Window.new(api, Components)
         end
     end
 
+    local keys = panel(360,2,342,258,nil,prefs)
+    caption(keys,20,14,300,24,"KEYBINDS",12,Theme.Accent)
+    local keyList = U.New("ScrollingFrame",keys,{
+        Position=UDim2.fromOffset(18,46),Size=UDim2.fromOffset(306,194),BackgroundTransparency=1,
+        BorderSizePixel=0,ScrollBarThickness=3,CanvasSize=UDim2.fromOffset(0,0),
+    })
+    local count = 0
+    api.RegisterBinding = function(label,key)
+        if keyLabels[key] then return end
+        caption(keyList,2,count*40,174,38,label,12,Theme.Soft)
+        local value = caption(keyList,179,count*40,114,38,"",13)
+        value.TextXAlignment = Enum.TextXAlignment.Right
+        keyLabels[key] = value
+        count = count + 1
+        keyList.CanvasSize = UDim2.fromOffset(0,count*40)
+    end
+    local log = panel(360,276,342,220,nil,prefs)
+    caption(log,20,14,300,24,"RECENT SEARCHES",12,Theme.Accent)
+    local hint = caption(log,20,58,300,22,"No searches this session",13,Theme.Muted)
+    table.insert(refreshers,function() hint.Visible = #recent == 0 end)
+    for i=1,3 do
+        local button = U.Button(log,{
+            Position=UDim2.fromOffset(16,50+(i-1)*52), Size=UDim2.fromOffset(310,42),
+            Text="",TextXAlignment=Enum.TextXAlignment.Left,TextTruncate=Enum.TextTruncate.AtEnd,
+            BackgroundColor3=Theme.Panel2,TextColor3=Theme.Text,TextSize=12,
+        })
+        U.Corner(button,14)
+        recentButtons[i] = button
+        connect(button.Activated,function()
+            local item = recent[i]
+            if item then showTab(item.tab) search.Text = item.query end
+        end)
+    end
     for i,name in ipairs({"VISUALS","CONFIG","SETTINGS"}) do
-        local shortcut = U.Button(home,{
+        local shortcut = U.Button(dashboard,{
             Position=UDim2.fromOffset(2+(i-1)*238,408),Size=UDim2.fromOffset(224,88),
             Text="", BackgroundColor3=Theme.Panel2, BackgroundTransparency=0.2,
         })
         U.Corner(shortcut,20)
         local border = U.Stroke(shortcut,Theme.Accent,0.7,1)
-        drawIcon(shortcut,name)
+        local recolorIcon = drawIcon(shortcut,name)
+        addThemeRefresh(function()
+            shortcut.BackgroundColor3 = Theme.Panel2
+            border.Color = Theme.Accent
+            recolorIcon(Theme.Accent)
+        end)
         caption(shortcut,49,0,140,88,name:sub(1,1)..name:sub(2):lower(),15)
         caption(shortcut,192,0,24,88,"›",24,Theme.Accent)
         connect(shortcut.MouseEnter,function() U.Tween(TweenService,border,0.16,{Transparency=0.1},Enum.EasingStyle.Quint) end)
@@ -622,19 +814,14 @@ function Window.new(api, Components)
     local dockShadow, dockShadowScale = capsule(69, true)
     local miniDock, dockScale = capsule(70, false)
     local dockGradient = U.New("UIGradient", miniDock, {
-        Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, rgb(36, 17, 34)),
-            ColorSequenceKeypoint.new(0.39, rgb(13, 14, 31)),
-            ColorSequenceKeypoint.new(0.7, rgb(31, 19, 56)),
-            ColorSequenceKeypoint.new(1, rgb(94, 15, 109)),
-        }), Offset = Vector2.new(-0.09, 0),
+        Color = Theme.Band, Offset = Vector2.new(-0.09, 0),
     })
     local gradientTween = TweenService:Create(dockGradient,
         TweenInfo.new(6, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
         {Offset = Vector2.new(0.09, 0)})
     gradientTween:Play()
     local rim = U.Stroke(miniDock, white, 0.1, 1)
-    U.New("UIGradient", rim, { Color = ColorSequence.new(rgb(176,175,255), rgb(245,145,255)) })
+    local dockEdge = U.New("UIGradient", rim, { Color = ColorSequence.new(rgb(176,175,255), rgb(245,145,255)) })
 
     local function fitDock()
         return math.clamp((gui.AbsoluteSize.X - 24) / 748, 0.1, 1)
@@ -660,6 +847,7 @@ function Window.new(api, Components)
             Text = "", BackgroundTransparency = 1, AutoButtonColor = false, ZIndex = 74,
         })
     end
+    local dockInk = {}
     local function segment(x, y, xx, yy, thickness, color)
         local dx, dy = xx-x, yy-y
         local line = U.New("Frame", miniDock, {
@@ -668,6 +856,7 @@ function Window.new(api, Components)
             Rotation = math.deg(math.atan2(dy,dx)), BorderSizePixel = 0,
             BackgroundColor3 = color or lilac, ZIndex = 71,
         })
+        if not color then table.insert(dockInk,line) end
         U.Corner(line, 1)
     end
     local function path(x, points)
@@ -676,8 +865,9 @@ function Window.new(api, Components)
         end
     end
     for _, x in ipairs({222, 483}) do segment(x,11,x,37,1,rgb(125,109,155)) end
-    api.Melon(miniDock, 27, 11, 38, lilac, 71)
-    label(76, 141, 22, api.Wordmark, Enum.Font.GothamBold).RichText = true
+    local dockLogo = api.Melon(miniDock, 27, 11, 38, lilac, 71)
+    local dockBrand = label(76, 141, 22, api.Wordmark, Enum.Font.GothamBold)
+    dockBrand.RichText = true
     local dockDragHandle = hit(0,222,"Drag")
     path(242,{0,17,18,17,18,29,0,29,0,17})
     segment(251,29,251,32)
@@ -827,7 +1017,7 @@ function Window.new(api, Components)
 
     function self:ResetDefaults()
         for key, value in pairs(api.Defaults) do Config[key] = value end
-        Theme:SetAccent(Config.AccentName)
+        Theme:UsePalette(Config.Palette,Config.AccentName)
         self:SetScale(Config.UIScale)
         self:SetCrosshairEnabled(Config.CrosshairEnabled)
         self:SetWatermarkEnabled(Config.WatermarkEnabled)
@@ -952,13 +1142,32 @@ function Window.new(api, Components)
         U.Tween(TweenService, closeButton, 0.16, { TextColor3 = Theme.Soft, BackgroundTransparency = 1 })
     end)
 
-    addThemeRefresh(function()
-        rimGradient.Color = ColorSequence.new(Color3.fromRGB(176,175,255), Theme.Accent)
+    local function applyPalette()
+        local ink = Theme.Accent
+        surface.Color = ColorSequence.new(Theme.Background,Theme.Hover)
+        markerFill.Color = ColorSequence.new(Theme.Panel2,Theme.Hover)
+        sidebar.BackgroundColor3 = Theme.Sidebar
+        customize.BackgroundColor3,quiet.BackgroundColor3 = Theme.Panel2,Theme.Panel2
+        for _,button in ipairs(recentButtons) do button.BackgroundColor3 = Theme.Panel2 end
+        language.TextColor3,language.BackgroundColor3,langEdge.Color = ink,Theme.Panel2,ink
+        searchBox.BackgroundColor3 = Theme.Panel2
+        lensRing.Color,handle.BackgroundColor3 = ink,ink
+        headerBrand.TextColor3 = ink
+        dockGradient.Color = Theme.Band
+        rimGradient.Color = ColorSequence.new(Theme.Soft,ink)
+        dockEdge.Color = rimGradient.Color
+        for _,piece in ipairs(dockInk) do piece.BackgroundColor3 = ink end
+        for _,piece in ipairs(dockLogo) do piece.BackgroundColor3 = ink end
+        for _,bar in ipairs(bars) do bar.BackgroundColor3 = ink end
+        local title = 'MELON <font color="#' .. ink:ToHex() .. '">X</font>'
+        sideBrand.Text,homeBrand.Text,dockBrand.Text = title,title,title
         headerStroke.Color = Theme.Accent
         tintBand()
         markerStroke.Color = Theme.Accent
         markerLine.BackgroundColor3 = Theme.Accent
         brandCaption.TextColor3 = Theme.Accent
+        for _,part in ipairs(homeLogo) do part.BackgroundColor3 = Theme.Accent end
+        refreshQuiet()
         for _, part in ipairs(emblemParts) do part.BackgroundColor3 = Theme.Accent end
         watermarkEdge.BackgroundColor3 = Theme.Accent
         for _, tab in pairs(tabs) do
@@ -974,7 +1183,9 @@ function Window.new(api, Components)
         for _, page in pairs(pages) do
             for _, scroll in ipairs(page.Columns) do scroll.ScrollBarImageColor3 = Theme.Accent end
         end
-    end)
+    end
+    addThemeRefresh(applyPalette)
+    applyPalette()
 
     local function maintainMenuCursor()
         if unloaded or not visible or not cursorOverrideActive then return end
@@ -1059,6 +1270,7 @@ function Window.new(api, Components)
     end)
 
     api.Notify = function(message, color) self:Notify(message, color) end
+    translate()
     showTab("HOME")
     self:SetVisible(true)
     watermark.Visible = Config.WatermarkEnabled ~= false
