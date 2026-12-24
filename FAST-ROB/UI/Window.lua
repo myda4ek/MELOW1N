@@ -211,7 +211,7 @@ function Window.new(api, Components)
         Rotation=45, BackgroundColor3=Theme.Accent, BorderSizePixel=0, ZIndex=8})
     local search = U.New("TextBox",searchBox,{
         Position=UDim2.fromOffset(36,0), Size=UDim2.fromOffset(208,34), Text="",
-        ClearTextOnFocus=false, BackgroundTransparency=1, PlaceholderText="Search settings",
+        ClearTextOnFocus=false, BackgroundTransparency=1, PlaceholderText="Search all settings",
         TextXAlignment=Enum.TextXAlignment.Left, Font=Enum.Font.GothamMedium, TextSize=13,
         TextColor3=Theme.Text, PlaceholderColor3=Theme.Muted, ZIndex=8,
     })
@@ -255,6 +255,45 @@ function Window.new(api, Components)
     local empty = U.Label(content,{Text="No matching settings",Visible=false,
         Size=UDim2.new(1,0,0,64),TextXAlignment=Enum.TextXAlignment.Center,TextColor3=Theme.Muted})
     local names = { "HOME", "COMBAT", "RAGE", "VISUALS", "WORLD", "CONFIG", "SETTINGS" }
+    local searchOverlay = U.New("Frame", content, {
+        Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Background,
+        BackgroundTransparency = 0.02, BorderSizePixel = 0,
+        Visible = false, ZIndex = 40,
+    })
+    U.Corner(searchOverlay, 18)
+    local searchOverlayEdge = U.Stroke(searchOverlay, Theme.Accent, 0.58, 1)
+    local globalTitle = U.Label(searchOverlay, {
+        Position = UDim2.fromOffset(20, 13), Size = UDim2.new(1, -40, 0, 26),
+        Text = "GLOBAL SEARCH", Font = Enum.Font.GothamBold,
+        TextSize = 18, TextColor3 = Theme.Text, ZIndex = 41,
+    })
+    local resultCount = U.Label(searchOverlay, {
+        Position = UDim2.fromOffset(20, 39), Size = UDim2.new(1, -40, 0, 17),
+        Text = "", TextSize = 11, TextColor3 = Theme.Muted, ZIndex = 41,
+    })
+    local resultScroll = U.New("ScrollingFrame", searchOverlay, {
+        Position = UDim2.fromOffset(18, 68), Size = UDim2.new(1, -36, 1, -82),
+        BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3,
+        ScrollBarImageColor3 = Theme.Accent, CanvasSize = UDim2.fromOffset(0, 0),
+        ZIndex = 41,
+    })
+    local resultRows = U.New("Frame", resultScroll, {
+        Size = UDim2.new(1, -8, 0, 0), BackgroundTransparency = 1, ZIndex = 42,
+    })
+    local resultLayout = U.New("UIListLayout", resultRows, {
+        Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder,
+    })
+    connect(resultLayout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
+        local height = resultLayout.AbsoluteContentSize.Y
+        resultRows.Size = UDim2.new(1, -8, 0, height)
+        resultScroll.CanvasSize = UDim2.fromOffset(0, height + 12)
+    end)
+    local resultEmpty = U.Label(searchOverlay, {
+        Position = UDim2.fromOffset(20, 80), Size = UDim2.new(1, -40, 0, 40),
+        Text = "No matches across pages", TextSize = 14,
+        TextColor3 = Theme.Muted, ZIndex = 43, Visible = false,
+    })
+
     -- Local line art keeps the navigation independent of font glyph coverage.
     local function drawIcon(button, name)
         local canvas = U.New("Frame", button, {
@@ -545,24 +584,72 @@ function Window.new(api, Components)
             end
         end
     end
+    local showTab
     local function filterPage()
-        local page = pages[currentTab]
         local query = U.Fold(search.Text):match("^%s*(.-)%s*$")
-        local found = false
-        for _,section in ipairs(page.Sections) do
-            if section:Filter(query) then found = true end
+        searchOverlay.Visible = query ~= "" and currentTab ~= "HOME"
+        empty.Visible = false
+        if not searchOverlay.Visible then return end
+
+        for _, child in ipairs(resultRows:GetChildren()) do
+            if child:IsA("TextButton") then child:Destroy() end
         end
-        for _,column in ipairs(page.Columns) do column.CanvasPosition = Vector2.new(0,0) end
-        empty.Visible = currentTab ~= "HOME" and query ~= "" and not found
+        resultScroll.CanvasPosition = Vector2.new(0, 0)
+        local count, displayed = 0, 0
+        for _, tabName in ipairs(names) do
+            if tabName ~= "HOME" then
+                for _, section in ipairs(pages[tabName].Sections) do
+                    for _, entry in ipairs(section:GetSearchEntries(query)) do
+                        count = count + 1
+                        if displayed < 30 then
+                            displayed = displayed + 1
+                            local button = U.Button(resultRows, {
+                                Size = UDim2.new(1, 0, 0, 43),
+                                BackgroundColor3 = Theme.Panel2, BackgroundTransparency = 0.1,
+                                Text = "  " .. U.T(tabName) .. "  /  " .. U.T(section.Title)
+                                    .. "   •   " .. U.T(entry.Label),
+                                Font = Enum.Font.GothamMedium, TextSize = 13,
+                                TextXAlignment = Enum.TextXAlignment.Left,
+                                TextTruncate = Enum.TextTruncate.AtEnd,
+                                TextColor3 = Theme.Text, ZIndex = 43,
+                            })
+                            U.Corner(button, 12)
+                            button.Activated:Connect(function()
+                                showTab(tabName)
+                                search.Text = ""
+                                task.defer(function()
+                                    if unloaded or not entry.Row.Parent then return end
+                                    local scrolling = entry.Row:FindFirstAncestorWhichIsA("ScrollingFrame")
+                                    if scrolling then
+                                        local y = entry.Row.AbsolutePosition.Y
+                                            - scrolling.AbsolutePosition.Y
+                                            + scrolling.CanvasPosition.Y - 20
+                                        scrolling.CanvasPosition = Vector2.new(0, math.max(0, y))
+                                    end
+                                    entry.Row.BackgroundColor3 = Theme.Accent
+                                    entry.Row.BackgroundTransparency = 0.8
+                                    U.Tween(TweenService, entry.Row, 0.9, { BackgroundTransparency = 1 })
+                                end)
+                            end)
+                        end
+                    end
+                end
+            end
+        end
+        resultCount.Text = tostring(count) .. (Config.Language == "RU"
+            and " совпадений во всех разделах" or " matches across all tabs")
+        globalTitle.Text = U.T("GLOBAL SEARCH")
+        resultEmpty.Text = U.T("No matches across pages")
+        resultEmpty.Visible = count == 0
     end
-    connect(search:GetPropertyChangedSignal("Text"),filterPage)
+    connect(search:GetPropertyChangedSignal("Text"), filterPage)
     local lastLanguage
     local function translate()
         if lastLanguage == Config.Language then return end
         lastLanguage = Config.Language
         U.SetLanguage(lastLanguage)
         language.Text = lastLanguage
-        search.PlaceholderText = U.T("Search settings")
+        search.PlaceholderText = U.T("Search all settings")
         pageTitle.Text = U.T(currentTab)
         customize.Text = U.T(prefs.Visible and "Back to Home" or "Customize")
         greeting.Text = (lastLanguage == "RU" and "Привет, " or "Welcome, ") .. S.LocalPlayer.DisplayName
@@ -577,7 +664,7 @@ function Window.new(api, Components)
         self:RefreshControls()
     end)
 
-    local function showTab(name)
+    showTab = function(name)
         if not pages[name] or (currentTab == name and pages[name].Root.Visible) then return end
         remember()
         currentTab = name
@@ -1151,6 +1238,9 @@ function Window.new(api, Components)
         for _,button in ipairs(recentButtons) do button.BackgroundColor3 = Theme.Panel2 end
         language.TextColor3,language.BackgroundColor3,langEdge.Color = ink,Theme.Panel2,ink
         searchBox.BackgroundColor3 = Theme.Panel2
+        searchOverlay.BackgroundColor3 = Theme.Background
+        searchOverlayEdge.Color = Theme.Accent
+        resultScroll.ScrollBarImageColor3 = Theme.Accent
         lensRing.Color,handle.BackgroundColor3 = ink,ink
         headerBrand.TextColor3 = ink
         dockGradient.Color = Theme.Band
