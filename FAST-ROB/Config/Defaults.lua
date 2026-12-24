@@ -13,6 +13,8 @@ return {
     FOVCircle = true,
     AimFOV = 130,
     AimSmoothness = 35,
+    Noclip = false,
+    NoclipKey = Enum.KeyCode.N,
 
     PlayerESP = false,
     Boxes = true,
