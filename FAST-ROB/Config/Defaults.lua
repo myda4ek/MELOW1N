@@ -15,6 +15,9 @@ return {
     AimSmoothness = 35,
     Noclip = false,
     NoclipKey = Enum.KeyCode.X,
+    Fly = false,
+    FlyKey = Enum.KeyCode.Q,
+    FlySpeed = 30,
 
     PlayerESP = false,
     Boxes = true,
