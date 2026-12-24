@@ -10,7 +10,29 @@ return function(api, ui)
     local currentCharacter
     local originalCollision = {}
 
-    local function restoreCollision()
+    local tracked, normalSpeed, slowedSpeed
+
+    local function restoreSpeed()
+        if tracked and tracked.Parent and tracked.WalkSpeed == slowedSpeed then
+            tracked.WalkSpeed = normalSpeed
+        end
+        tracked, normalSpeed, slowedSpeed = nil, nil, nil
+    end
+
+    local function updateSpeed(humanoid)
+        if tracked ~= humanoid then
+            restoreSpeed()
+            tracked = humanoid
+        end
+        if humanoid and humanoid.WalkSpeed ~= slowedSpeed then
+            normalSpeed = humanoid.WalkSpeed
+            humanoid.WalkSpeed = normalSpeed * 0.5
+            slowedSpeed = humanoid.WalkSpeed
+        end
+    end
+
+    local function restoreCharacter()
+        restoreSpeed()
         for part, wasCollidable in pairs(originalCollision) do
             if part and part.Parent then
                 pcall(function()
@@ -26,7 +48,7 @@ return function(api, ui)
         Config.Noclip = enabled
 
         if not enabled then
-            restoreCollision()
+            restoreCharacter()
             currentCharacter = nil
         end
 
@@ -37,7 +59,7 @@ return function(api, ui)
         end
     end
 
-    local rage = ui:CreateSection("RAGE", 1, "NOCLIP", "TOGGLE LOCAL CHARACTER COLLISION")
+    local rage = ui:CreateSection("RAGE", 1, "NOCLIP", "50% WALK SPEED WHILE ACTIVE")
     rage:AddToggle("Enable noclip", "Noclip", false, function(value)
         setEnabled(value)
     end)
@@ -45,14 +67,19 @@ return function(api, ui)
     rage:Finish()
 
     local stepConnection = RunService.Stepped:Connect(function()
-        if not api.Alive or not enabled then return end
+        if not api.Alive then return end
+        if enabled ~= (Config.Noclip == true) then
+            setEnabled(Config.Noclip, true)
+        end
+        if not enabled then return end
 
         local character = LocalPlayer.Character
         if character ~= currentCharacter then
-            restoreCollision()
+            restoreCharacter()
             currentCharacter = character
         end
         if not character then return end
+        updateSpeed(character:FindFirstChildOfClass("Humanoid"))
 
         for _, item in ipairs(character:GetDescendants()) do
             if item:IsA("BasePart") then
@@ -85,7 +112,7 @@ return function(api, ui)
         Config.Noclip = false
         stepConnection:Disconnect()
         inputConnection:Disconnect()
-        restoreCollision()
+        restoreCharacter()
         currentCharacter = nil
     end)
 end
