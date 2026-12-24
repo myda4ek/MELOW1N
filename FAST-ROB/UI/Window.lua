@@ -329,9 +329,10 @@ function Window.new(api, Components)
         WORLD = "WORLD PRESETS / SAVED UI VALUES",
         CONFIG = "SAVE / LOAD / AUTOMATIC RESTORE",
         SETTINGS = "CLIENT / INTERFACE / CONFIGURATION",
+        TEST = "TEMPORARY DIAGNOSTICS / SESSION LOG",
     }
-    local names = { "COMBAT", "VISUALS", "WORLD", "CONFIG", "SETTINGS" }
-    local icons = { "◈", "◉", "◇", "▣", "⚙" }
+    local names = { "COMBAT", "VISUALS", "WORLD", "CONFIG", "SETTINGS", "TEST" }
+    local icons = { "◈", "◉", "◇", "▣", "⚙", "⌁" }
 
     for _, name in ipairs(names) do
         local root = U.New("Frame", content, {
