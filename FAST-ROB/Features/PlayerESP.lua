@@ -6,6 +6,8 @@ return function(api, ui)
     local Workspace = api.Services.Workspace
     local LocalPlayer = api.Services.LocalPlayer
     local Config, Theme = api.Config, api.Theme
+    local nunitoBold = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Bold, Enum.FontStyle.Normal)
+    local nunitoMedium = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Medium, Enum.FontStyle.Normal)
 
     local playerGui = LocalPlayer:WaitForChild("PlayerGui")
     local screenGui = Instance.new("ScreenGui")
@@ -36,7 +38,7 @@ return function(api, ui)
         local name = Instance.new("TextLabel")
         name.Name = "Name"
         name.BackgroundTransparency = 1
-        name.Font = Enum.Font.GothamBold
+        name.FontFace = nunitoBold
         name.TextSize = 11
         name.TextColor3 = Theme.Text
         name.TextStrokeTransparency = 0.35
@@ -47,7 +49,7 @@ return function(api, ui)
         local money = Instance.new("TextLabel")
         money.Name = "Money"
         money.BackgroundTransparency = 1
-        money.Font = Enum.Font.GothamBold
+        money.FontFace = nunitoBold
         money.TextSize = 10
         money.TextColor3 = Theme.Good
         money.TextStrokeTransparency = 0.35
@@ -58,7 +60,7 @@ return function(api, ui)
         local distance = Instance.new("TextLabel")
         distance.Name = "Distance"
         distance.BackgroundTransparency = 1
-        distance.Font = Enum.Font.Code
+        distance.FontFace = nunitoMedium
         distance.TextSize = 10
         distance.TextColor3 = Theme.Soft
         distance.TextStrokeTransparency = 0.35
