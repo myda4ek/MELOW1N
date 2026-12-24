@@ -13,10 +13,18 @@ local Workspace = game:GetService("Workspace")
 local HttpService = game:GetService("HttpService")
 local player = Players.LocalPlayer
 if not player then error("FAST ROB: LocalPlayer unavailable") end
+
+-- Recognized experiences share the common client modules.
+local GAME_PROFILES = {
+    [111106904841845] = { Name = "FAST ROB", Key = "FAST_ROB" },
+    [139717965046492] = { Name = "ROB RUNNER", Key = "ROB_RUNNER" },
+}
+local gameProfile = GAME_PROFILES[game.PlaceId]
+local detectedGameName = gameProfile and gameProfile.Name or game.Name
 if type(loadstring) ~= "function" then error("FAST ROB: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.3.14"
+local REVISION = "1.3.15"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
@@ -249,6 +257,13 @@ local ComponentsFactory = loadModule("Core/Components.lua")
 local WindowFactory = loadModule("UI/Window.lua")
 
 local api = {
+    Game = {
+        Name = detectedGameName,
+        Key = gameProfile and gameProfile.Key or "GENERIC",
+        PlaceId = game.PlaceId,
+        UniverseId = game.GameId,
+        Recognized = gameProfile ~= nil,
+    },
     Config = Config,
     Defaults = Defaults,
     ConfigStore = ConfigStore,
@@ -316,7 +331,10 @@ ui:SetScale(Config.UIScale)
 ui:SetCrosshairEnabled(Config.CrosshairEnabled)
 ui:SetWatermarkEnabled(Config.WatermarkEnabled)
 ui:RefreshControls()
-ui:Notify("FAST ROB v" .. REVISION .. " loaded", Theme.Accent)
+ui:Notify("FAST ROB v" .. REVISION .. " | " .. detectedGameName, Theme.Accent)
+if not gameProfile then
+    ui:Notify("Unlisted game: generic modules only", Theme.Muted)
+end
 if restoredLastSettings then
     ui:Notify("Last settings restored automatically", Theme.Accent)
 elseif not ConfigStore.FileStorageAvailable then
