@@ -11,31 +11,33 @@ function Components.new(api)
             BackgroundColor3 = Theme.Panel,
             BorderSizePixel = 0,
         })
-        U.Corner(card, 12)
-        U.Gradient(card, Theme.Panel, Theme.Panel2, 90)
-        local outline = U.Stroke(card, Theme.Border, 0.48, 1)
+        U.Corner(card, 20)
+        card.BackgroundColor3 = Color3.new(1,1,1)
+        card.BackgroundTransparency = 0.14
+        U.Gradient(card, Color3.fromRGB(38,30,59), Color3.fromRGB(17,16,34), 68)
+        local outline = U.Stroke(card, Theme.Border, 0.32, 1)
         local topAccent = U.New("Frame", card, {
-            Position = UDim2.fromOffset(13, 0),
-            Size = UDim2.new(1, -26, 0, 2),
+            Position = UDim2.fromOffset(16, 15),
+            Size = UDim2.fromOffset(6, 6),
             BackgroundColor3 = Theme.Accent,
             BorderSizePixel = 0,
         })
-        U.Corner(topAccent, 2)
+        U.Corner(topAccent, 3)
         local topGradient = U.Gradient(topAccent, Theme.Accent, Theme.Panel2, 0)
         U.Label(card, {
-            Position = UDim2.fromOffset(14, 9),
-            Size = UDim2.new(1, -28, 0, 18),
-            Text = string.upper(title),
+            Position = UDim2.fromOffset(30, 9),
+            Size = UDim2.new(1, -44, 0, 18),
+            Text = string.upper(title), TextTruncate = Enum.TextTruncate.AtEnd,
             Font = Enum.Font.GothamBold,
-            TextSize = 10,
+            TextSize = 12,
             TextColor3 = Theme.Text,
         })
         U.Label(card, {
             Position = UDim2.fromOffset(14, 29),
             Size = UDim2.new(1, -28, 0, 13),
-            Text = subtitle or "CONFIGURATION",
-            Font = Enum.Font.Code,
-            TextSize = 8,
+            Text = subtitle or "CONFIGURATION", TextTruncate = Enum.TextTruncate.AtEnd,
+            Font = Enum.Font.GothamMedium,
+            TextSize = 10,
             TextColor3 = Theme.Muted,
         })
         local rule = U.New("Frame", card, {
@@ -51,7 +53,7 @@ function Components.new(api)
             BackgroundTransparency = 1,
         })
         local layout = U.New("UIListLayout", rows, {
-            Padding = UDim.new(0, 4),
+            Padding = UDim.new(0, 6),
             SortOrder = Enum.SortOrder.LayoutOrder,
         })
         layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
@@ -86,8 +88,8 @@ function Components.new(api)
             local label = U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(1, -58, 1, 0),
-                Text = labelText,
-                TextSize = 10,
+                Text = labelText, Font = Enum.Font.GothamMedium, TextTruncate = Enum.TextTruncate.AtEnd,
+                TextSize = 12,
                 TextColor3 = Theme.Soft,
             })
             local switch = U.Button(r, {
@@ -98,6 +100,7 @@ function Components.new(api)
                 Text = "",
             })
             U.Corner(switch, 20)
+            U.Gradient(switch, Color3.fromRGB(186,180,255), Color3.new(1,1,1), 15)
             local stroke = U.Stroke(switch, Theme.Border, 0.2, 1)
             local knob = U.New("Frame", switch, {
                 Position = UDim2.fromOffset(3, 3),
@@ -142,8 +145,8 @@ function Components.new(api)
             local label = U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(1, -65, 0, 17),
-                Text = labelText,
-                TextSize = 10,
+                Text = labelText, Font = Enum.Font.GothamMedium, TextTruncate = Enum.TextTruncate.AtEnd,
+                TextSize = 12,
                 TextColor3 = Theme.Text,
             })
             local valueText = U.Label(r, {
@@ -151,8 +154,8 @@ function Components.new(api)
                 Position = UDim2.new(1, -2, 0, 0),
                 Size = UDim2.fromOffset(58, 17),
                 Text = tostring(Config[key]),
-                Font = Enum.Font.Code,
-                TextSize = 9,
+                Font = Enum.Font.GothamMedium,
+                TextSize = 11,
                 TextColor3 = Theme.Accent,
                 TextXAlignment = Enum.TextXAlignment.Right,
             })
@@ -170,6 +173,7 @@ function Components.new(api)
                 BorderSizePixel = 0,
             })
             U.Corner(fill, 4)
+            U.Gradient(fill, Color3.fromRGB(169,166,255), Color3.new(1,1,1), 0)
             local knob = U.New("Frame", rail, {
                 AnchorPoint = Vector2.new(0.5, 0.5),
                 Position = UDim2.fromScale(0, 0.5),
@@ -242,8 +246,8 @@ function Components.new(api)
             U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(0.48, 0, 1, 0),
-                Text = labelText,
-                TextSize = 10,
+                Text = labelText, Font = Enum.Font.GothamMedium, TextTruncate = Enum.TextTruncate.AtEnd,
+                TextSize = 12,
                 TextColor3 = Theme.Soft,
             })
             local button = U.Button(r, {
@@ -253,13 +257,13 @@ function Components.new(api)
                 BackgroundColor3 = Theme.Panel2,
                 Text = "",
             })
-            U.Corner(button, 5)
+            U.Corner(button, 13)
             local outline = U.Stroke(button, Theme.Border, 0.2, 1)
             local valueLabel = U.Label(button, {
                 Size = UDim2.fromScale(1, 1),
                 Text = tostring(Config[key]),
-                Font = Enum.Font.Code,
-                TextSize = 9,
+                Font = Enum.Font.GothamMedium,
+                TextSize = 11,
                 TextColor3 = Theme.Accent,
                 TextXAlignment = Enum.TextXAlignment.Center,
             })
@@ -285,8 +289,8 @@ function Components.new(api)
             U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(0.48, 0, 1, 0),
-                Text = labelText,
-                TextSize = 10,
+                Text = labelText, Font = Enum.Font.GothamMedium, TextTruncate = Enum.TextTruncate.AtEnd,
+                TextSize = 12,
                 TextColor3 = Theme.Soft,
             })
             local button = U.Button(r, {
@@ -295,11 +299,11 @@ function Components.new(api)
                 Size = UDim2.fromOffset(112, 24),
                 BackgroundColor3 = Theme.Panel2,
                 Text = "[ " .. (Config[key] == Enum.UserInputType.MouseButton2 and "RMB" or Config[key].Name) .. " ]",
-                Font = Enum.Font.Code,
-                TextSize = 9,
+                Font = Enum.Font.GothamMedium,
+                TextSize = 11,
                 TextColor3 = Theme.Accent,
             })
-            U.Corner(button, 5)
+            U.Corner(button, 13)
             U.Stroke(button, Theme.Border, 0.2, 1)
             local function refresh()
                 local displayName = Config[key] == Enum.UserInputType.MouseButton2 and "RMB" or Config[key].Name
@@ -320,8 +324,8 @@ function Components.new(api)
             U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(0.43, 0, 1, 0),
-                Text = labelText,
-                TextSize = 10,
+                Text = labelText, Font = Enum.Font.GothamMedium, TextTruncate = Enum.TextTruncate.AtEnd,
+                TextSize = 12,
                 TextColor3 = Theme.Soft,
             })
             local currentText = tostring(defaultValue or "")
@@ -335,12 +339,12 @@ function Components.new(api)
                 Text = currentText,
                 PlaceholderText = placeholderText or "Enter value",
                 PlaceholderColor3 = Theme.Muted,
-                Font = Enum.Font.Code,
-                TextSize = 9,
+                Font = Enum.Font.GothamMedium,
+                TextSize = 11,
                 TextColor3 = Theme.Text,
                 TextXAlignment = Enum.TextXAlignment.Center,
             })
-            U.Corner(input, 5)
+            U.Corner(input, 12)
             local outline = U.Stroke(input, Theme.Border, 0.25, 1)
             input.Focused:Connect(function()
                 outline.Color = Theme.Accent
@@ -363,8 +367,8 @@ function Components.new(api)
             U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(1, -4, 0, 18),
-                Text = labelText,
-                TextSize = 10,
+                Text = labelText, Font = Enum.Font.GothamMedium, TextTruncate = Enum.TextTruncate.AtEnd,
+                TextSize = 12,
                 TextColor3 = Theme.Soft,
             })
             local output = U.New("TextBox", r, {
@@ -379,11 +383,11 @@ function Components.new(api)
                 TextXAlignment = Enum.TextXAlignment.Left,
                 TextYAlignment = Enum.TextYAlignment.Top,
                 Text = "",
-                Font = Enum.Font.Code,
-                TextSize = 9,
+                Font = Enum.Font.GothamMedium,
+                TextSize = 11,
                 TextColor3 = Theme.Text,
             })
-            U.Corner(output, 5)
+            U.Corner(output, 12)
             U.Stroke(output, Theme.Border, 0.25, 1)
             return { SetText = function(_, value)
                 output.Text = tostring(value or "")
@@ -396,8 +400,8 @@ function Components.new(api)
             U.Label(r, {
                 Position = UDim2.fromOffset(2, 0),
                 Size = UDim2.new(1, -94, 1, 0),
-                Text = labelText,
-                TextSize = 10,
+                Text = labelText, Font = Enum.Font.GothamMedium, TextTruncate = Enum.TextTruncate.AtEnd,
+                TextSize = 12,
                 TextColor3 = Theme.Soft,
             })
             local button = U.Button(r, {
@@ -407,10 +411,10 @@ function Components.new(api)
                 BackgroundColor3 = Theme.Panel2,
                 Text = buttonText,
                 Font = Enum.Font.GothamBold,
-                TextSize = 9,
+                TextSize = 11,
                 TextColor3 = danger and Theme.Bad or Theme.Accent,
             })
-            U.Corner(button, 5)
+            U.Corner(button, 13)
             local outline = U.Stroke(button, danger and Theme.Bad or Theme.Accent, 0.35, 1)
             button.MouseEnter:Connect(function()
                 U.Tween(TweenService, button, 0.13, { BackgroundColor3 = Theme.Hover })
