@@ -1,10 +1,193 @@
 -- FAST ROB | common Roblox UI helpers
 local U = {}
+local translations = {
+    ["Home"] = "Главная",
+    ["Combat"] = "Бой",
+    ["Rage"] = "Движение",
+    ["Visuals"] = "Визуалы",
+    ["World"] = "Мир",
+    ["Config"] = "Профили",
+    ["Settings"] = "Настройки",
+    ["NAVIGATION"] = "РАЗДЕЛЫ",
+    ["PURPLE EDITION"] = "ИНТЕРФЕЙС",
+    ["MELON X  /  CONTROL CENTER"] = "MELON X  /  ПАНЕЛЬ УПРАВЛЕНИЯ",
+    ["Search settings"] = "Поиск настроек",
+    ["No matching settings"] = "Ничего не найдено",
+    ["Customize"] = "Оформление",
+    ["Back to Home"] = "На главную",
+    ["Quiet mode   •   On"] = "Тихий режим включён",
+    ["Quiet mode   •   Off"] = "Тихий режим выключен",
+    ["APPEARANCE"] = "ОФОРМЛЕНИЕ",
+    ["MENU AND DISPLAY"] = "МЕНЮ И ЭКРАН",
+    ["Accent"] = "Акцент",
+    ["UI scale"] = "Масштаб",
+    ["Transparency (%)"] = "Прозрачность (%)",
+    ["Reset appearance"] = "Сброс оформления",
+    ["THEMES"] = "ТЕМЫ",
+    ["SESSION TIME"] = "ВРЕМЯ В ИГРЕ",
+    ["FRAME RATE  /  30 SEC"] = "ЧАСТОТА КАДРОВ  /  30 С",
+    ["NETWORK"] = "ПИНГ",
+    ["KEYBINDS"] = "КЛАВИШИ",
+    ["RECENT SEARCHES"] = "НЕДАВНИЕ ЗАПРОСЫ",
+    ["No searches this session"] = "Вы ещё ничего не искали",
+    ["INTERFACE"] = "ИНТЕРФЕЙС",
+    ["CLIENT APPEARANCE"] = "ОФОРМЛЕНИЕ МЕНЮ",
+    ["Accent color"] = "Цвет акцента",
+    ["Notifications"] = "Уведомления",
+    ["Menu visibility key"] = "Клавиша меню",
+    ["CLIENT CONTROL"] = "УПРАВЛЕНИЕ",
+    ["SESSION MANAGEMENT"] = "ТЕКУЩИЙ СЕАНС",
+    ["Shutdown Melon X"] = "Выключить Melon X",
+    ["RESET"] = "СБРОС",
+    ["EXIT"] = "ВЫХОД",
+    ["PLAY"] = "ТЕСТ",
+    ["SHOW"] = "ПОКАЗАТЬ",
+    ["HIDE"] = "СКРЫТЬ",
+    ["SCAN"] = "НАЙТИ",
+    ["APPLY"] = "ПРИМЕНИТЬ",
+    ["SAVE"] = "СОХР.",
+    ["LOAD"] = "ОТКРЫТЬ",
+    ["DELETE"] = "УДАЛИТЬ",
+    ["SKYBOX & SNOW"] = "НЕБО И СНЕГ",
+    ["LOCAL WEATHER"] = "ПОГОДА НА ВАШЕМ ЭКРАНЕ",
+    ["Skybox"] = "Небо",
+    ["Snow"] = "Снег",
+    ["Gentle wind"] = "Лёгкий ветер",
+    ["Snow intensity"] = "Интенсивность снега",
+    ["Restore weather"] = "Вернуть погоду",
+    ["Original"] = "Исходное",
+    ["Glacier"] = "Ледник",
+    ["Sunset"] = "Закат",
+    ["Midnight"] = "Полночь",
+    ["CAMERA & ENVIRONMENT"] = "КАМЕРА И МИР",
+    ["LIVE CAMERA FOV"] = "УГОЛ ОБЗОРА",
+    ["Enable custom camera FOV"] = "Свой угол обзора",
+    ["Camera FOV"] = "Угол обзора",
+    ["Apply camera FOV now"] = "Применить угол обзора",
+    ["Fullbright preference"] = "Яркое освещение",
+    ["Remove fog preference"] = "Скрыть туман",
+    ["MOVEMENT PRESET"] = "ДВИЖЕНИЕ",
+    ["SAVED VALUES ONLY"] = "ТОЛЬКО СОХРАНЕНИЕ ЗНАЧЕНИЙ",
+    ["Custom speed preference"] = "Своя скорость",
+    ["Walk speed value"] = "Скорость ходьбы",
+    ["Custom jump preference"] = "Свой прыжок",
+    ["Jump power value"] = "Сила прыжка",
+    ["BULLET TRACERS"] = "СЛЕДЫ ВЫСТРЕЛОВ",
+    ["LOCAL EFFECTS"] = "ЛОКАЛЬНЫЕ ЭФФЕКТЫ",
+    ["My shots"] = "Мои выстрелы",
+    ["My color"] = "Мой цвет",
+    ["Enemy shots"] = "Выстрелы врагов",
+    ["Enemy color"] = "Цвет врагов",
+    ["Trail time (s)"] = "Длительность следа (с)",
+    ["Hit rings"] = "Кольца попаданий",
+    ["Ring color"] = "Цвет колец",
+    ["Ring time (s)"] = "Длительность колец (с)",
+    ["Preview colors"] = "Проверить цвета",
+    ["Theme"] = "Из темы",
+    ["RED"] = "Красный",
+    ["GOLD"] = "Золотой",
+    ["ICE"] = "Ледяной",
+    ["MINT"] = "Мятный",
+    ["PINK"] = "Розовый",
+    ["PURPLE"] = "Фиолетовый",
+    ["CYAN"] = "Голубой",
+    ["PLAYER ESP"] = "ИГРОКИ",
+    ["CLIENT-SIDE PLAYER VISUALS"] = "ОТОБРАЖЕНИЕ ИГРОКОВ",
+    ["Enable player ESP"] = "Подсветка игроков",
+    ["Bounding boxes"] = "Рамки",
+    ["Player names"] = "Имена игроков",
+    ["Player dollar amount"] = "Деньги игроков",
+    ["Distance"] = "Расстояние",
+    ["Health bar"] = "Полоса здоровья",
+    ["Chams / through-wall highlight"] = "Подсветка сквозь стены",
+    ["Max distance"] = "Дальность",
+    ["SCREEN HUD"] = "ИНТЕРФЕЙС ИГРЫ",
+    ["LOCAL DISPLAY ELEMENTS"] = "ЭЛЕМЕНТЫ НА ЭКРАНЕ",
+    ["Center crosshair"] = "Прицел в центре",
+    ["Crosshair length"] = "Длина прицела",
+    ["Crosshair gap"] = "Зазор прицела",
+    ["Watermark"] = "Водяной знак",
+    ["WALLET DISPLAY"] = "БАЛАНС",
+    ["YOUR IN-GAME DOLLAR BALANCE"] = "ДЕНЬГИ В ИГРЕ",
+    ["Dollar counter"] = "Счётчик денег",
+    ["Rescan money source"] = "Обновить баланс",
+    ["PREVIEW"] = "ПРОСМОТР",
+    ["LOCAL HUD"] = "ИНТЕРФЕЙС",
+    ["Show crosshair"] = "Показать прицел",
+    ["Hide crosshair"] = "Скрыть прицел",
+    ["CONFIGURATION FILES"] = "ПРОФИЛИ",
+    ["SAVE / LOAD NAMED PROFILES"] = "СОХРАНЕНИЕ И ЗАГРУЗКА",
+    ["Config name"] = "Название профиля",
+    ["Save current config"] = "Сохранить профиль",
+    ["Load config"] = "Загрузить профиль",
+    ["Delete named config"] = "Удалить профиль",
+    ["AUTOMATIC SAVE"] = "АВТОСОХРАНЕНИЕ",
+    ["LAST SETTINGS RESTORE ON NEXT START"] = "ВОССТАНОВЛЕНИЕ ПРИ ЗАПУСКЕ",
+    ["Save last settings now"] = "Сохранить настройки",
+    ["Load last settings"] = "Загрузить настройки",
+    ["Reset all settings"] = "Сбросить все настройки",
+    ["AIMBOT"] = "НАВЕДЕНИЕ",
+    ["HOLD YOUR KEY TO TRACK A TARGET"] = "УДЕРЖИВАЙТЕ КЛАВИШУ",
+    ["Enable aimbot"] = "Автонаведение",
+    ["Sticky target"] = "Удерживать цель",
+    ["Visible check"] = "Проверка видимости",
+    ["FOV circle"] = "Круг обзора",
+    ["Aim FOV"] = "Радиус наведения",
+    ["Smoothness"] = "Плавность",
+    ["Aim part"] = "Часть тела",
+    ["Aim key"] = "Клавиша наведения",
+    ["CONTROL"] = "УПРАВЛЕНИЕ",
+    ["CAMERA AIMBOT"] = "КАМЕРА",
+    ["Reset aim settings"] = "Сбросить наведение",
+    ["NOCLIP"] = "ПРОХОД СКВОЗЬ СТЕНЫ",
+    ["50% WALK SPEED WHILE ACTIVE"] = "ПОЛОВИНА СКОРОСТИ ХОДЬБЫ",
+    ["Enable noclip"] = "Проход сквозь стены",
+    ["Noclip toggle key"] = "Клавиша прохода",
+    ["FLY"] = "ПОЛЁТ",
+    ["WASD / SPACE UP / LEFT CTRL DOWN"] = "WASD / ПРОБЕЛ ВВЕРХ / CTRL ВНИЗ",
+    ["Enable fly"] = "Включить полёт",
+    ["Fly toggle key"] = "Клавиша полёта",
+    ["Flight speed"] = "Скорость полёта",
+    ["HOME"] = "ГЛАВНАЯ",
+    ["COMBAT"] = "БОЙ",
+    ["RAGE"] = "ДВИЖЕНИЕ",
+    ["VISUALS"] = "ВИЗУАЛЫ",
+    ["WORLD"] = "МИР",
+    ["CONFIG"] = "ПРОФИЛИ",
+    ["SETTINGS"] = "НАСТРОЙКИ",
+}
+local bindings = setmetatable({}, {__mode="k"})
+local russian = false
+function U.T(value)
+    return russian and translations[value] or value
+end
+function U.SetLanguage(language)
+    russian = language == "RU"
+    for object,source in pairs(bindings) do
+        if object.Parent then object.Text = U.T(source) end
+    end
+end
+function U.Fold(str)
+    local s = str:lower():gsub("\208[\144-\175]",function(pair)
+        return utf8.char(utf8.codepoint(pair)+32)
+    end)
+    return (s:gsub("Ё","ё"))
+end
+function U.SearchTerms(label)
+    return U.Fold(label.." "..(translations[label] or ""))
+end
 
 function U.New(className, parent, props)
     local object = Instance.new(className)
     for key, value in pairs(props or {}) do
         object[key] = value
+    end
+    if (className=="TextLabel" or className=="TextButton") and translations[object.Text] then
+        bindings[object] = object.Text
+        object.Text = U.T(object.Text)
+        object.TextTruncate = Enum.TextTruncate.AtEnd
+        object.TextWrapped = true
+        object.Font = props.Font == Enum.Font.GothamBold and Enum.Font.SourceSansBold or Enum.Font.SourceSansSemibold
     end
     object.Parent = parent
     return object
