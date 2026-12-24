@@ -83,7 +83,7 @@ function Window.new(api, Components)
         ClipsDescendants = true,
         ZIndex = 2,
     })
-    U.Corner(window, 27)
+    U.Corner(window, 22)
     local windowStroke = U.Stroke(window, Theme.Accent, 0.12, 1.35)
     local snow = Color3.new(1,1,1)
     window.BackgroundColor3 = snow
@@ -108,7 +108,7 @@ function Window.new(api, Components)
         Size = UDim2.new(0,188,1,0), BackgroundColor3 = Theme.Sidebar,
         BackgroundTransparency = 0.24, BorderSizePixel = 0, ZIndex = 3,
     })
-    U.Corner(sidebar, 26)
+    U.Corner(sidebar, 20)
     local emblemParts = api.Melon(sidebar, 17, 23, 38, Theme.Accent, 5)
     local sideBrand = U.Label(sidebar, {
         Position = UDim2.fromOffset(65, 16),
@@ -170,7 +170,7 @@ function Window.new(api, Components)
         BorderSizePixel = 0,
         ZIndex = 4,
     })
-    U.Corner(header, 30)
+    U.Corner(header, 20)
     local headerStroke = U.Stroke(header, Theme.Border, 0.22, 1)
     header.BackgroundColor3 = snow
     header.BackgroundTransparency = 0.12
@@ -183,7 +183,7 @@ function Window.new(api, Components)
     local headerBrand = U.Label(header, {
         Position = UDim2.fromOffset(17, 7),
         Size = UDim2.fromOffset(235,13),
-        Text = "MELON X  /  INTERFACE",
+        Text = "M E L O N  X  /  INTERFACE",
         Font = Enum.Font.GothamMedium,
         TextSize = 10,
         TextColor3 = Theme.Accent,
@@ -200,7 +200,7 @@ function Window.new(api, Components)
         Position=UDim2.new(1,-344,0.5,-17), Size=UDim2.fromOffset(256,34),
         BackgroundColor3=Theme.Panel2, BorderSizePixel=0, ZIndex=7, Visible=false,
     })
-    U.Corner(searchBox,17)
+    U.Corner(searchBox,12)
     U.Stroke(searchBox,Theme.Border,0.25,1)
     local lens = U.New("Frame",searchBox,{
         Position=UDim2.fromOffset(13,10),Size=UDim2.fromOffset(11,11),BackgroundTransparency=1,ZIndex=8,
@@ -1159,7 +1159,7 @@ function Window.new(api, Components)
         for _,piece in ipairs(dockInk) do piece.BackgroundColor3 = ink end
         for _,piece in ipairs(dockLogo) do piece.BackgroundColor3 = ink end
         for _,bar in ipairs(bars) do bar.BackgroundColor3 = ink end
-        local title = 'MELON <font color="#' .. ink:ToHex() .. '">X</font>'
+        local title = 'M E L O N <font color="#' .. ink:ToHex() .. '">X</font>'
         sideBrand.Text,homeBrand.Text,dockBrand.Text = title,title,title
         headerStroke.Color = Theme.Accent
         tintBand()
