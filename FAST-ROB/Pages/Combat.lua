@@ -11,6 +11,22 @@ return function(api, ui)
     target:AddKeybind("Aim key", "AimKey")
     target:Finish()
 
+    local silent = ui:CreateSection("COMBAT", 1, "SILENT AIM", "RAYCAST TARGET REDIRECTION")
+    silent:AddToggle("Enable silent aim", "SilentAim", false, function(value)
+        if api.SetSilentAim then api.SetSilentAim(value) end
+    end)
+    silent:AddToggle("Wall check", "SilentAimWallCheck", true)
+    silent:AddSlider("Silent FOV", "SilentAimFOV", 25, 400, 130, 1)
+    silent:AddButton("Reset silent aim", "RESET", function()
+        api.Config.SilentAim = false
+        api.Config.SilentAimWallCheck = api.Defaults.SilentAimWallCheck
+        api.Config.SilentAimFOV = api.Defaults.SilentAimFOV
+        if api.SetSilentAim then api.SetSilentAim(false) end
+        ui:RefreshControls()
+        ui:Notify("Silent Aim settings restored", api.Theme.Accent)
+    end)
+    silent:Finish()
+
     local diagnostics = ui:CreateSection("COMBAT", 2, "DIAGNOSTICS", "FAST ROB REMOTE CALL LOGGER")
     diagnostics:AddToggle("Remote inspector", "RemoteInspector", false, function(value)
         if api.SetRemoteInspector then
