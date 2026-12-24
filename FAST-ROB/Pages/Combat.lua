@@ -24,7 +24,7 @@ return function(api, ui)
     diagnostics:Finish()
     target:Finish()
 
-    local help = ui:CreateSection("COMBAT", 3, "CONTROL", "CAMERA AIMBOT")
+    local help = ui:CreateSection("COMBAT", 2, "CONTROL", "CAMERA AIMBOT")
     help:AddButton("Reset aim settings", "RESET", function()
         api.Config.Aimbot = false
         api.Config.StickyTarget = api.Defaults.StickyTarget
