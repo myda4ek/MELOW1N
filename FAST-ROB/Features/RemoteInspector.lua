@@ -128,13 +128,21 @@ return function(api, ui)
     local function install()
         if state.Installed then
             state.Active = true
+            if state.Api and state.Api.LogTest then
+                state.Api.LogTest("Remote Inspector: reusing existing hook")
+            end
             return true
         end
 
         local hook = getExecutorFunction("hookmetamethod")
         local getMethod = getExecutorFunction("getnamecallmethod")
         if not hook or not getMethod then
-            ui:Notify("Remote Inspector unavailable: hook API missing", api.Theme.Muted)
+            local message = "Remote Inspector unavailable: hook API missing"
+            if api.LogTest then
+                api.LogTest(message .. " | hookmetamethod=" .. tostring(hook ~= nil)
+                    .. " | getnamecallmethod=" .. tostring(getMethod ~= nil))
+            end
+            ui:Notify(message, api.Theme.Muted)
             return false
         end
 
@@ -171,13 +179,18 @@ return function(api, ui)
             return hook(game, "__namecall", callback)
         end)
         if not ok or type(previous) ~= "function" then
-            ui:Notify("Remote Inspector hook failed: " .. tostring(previous), api.Theme.Muted)
+            local message = "Remote Inspector hook failed: " .. tostring(previous)
+            if api.LogTest then api.LogTest(message) end
+            ui:Notify(message, api.Theme.Muted)
             return false
         end
 
         state.OldNamecall = previous
         state.Installed = true
         state.Active = true
+        if api.LogTest then
+            api.LogTest("Remote Inspector hook installed successfully")
+        end
         return true
     end
 
@@ -185,16 +198,24 @@ return function(api, ui)
         if game.PlaceId ~= FAST_ROB_PLACE_ID then
             state.Active = false
             Config.RemoteInspector = false
+            if api.LogTest then
+                api.LogTest("Remote Inspector blocked: PlaceId=" .. tostring(game.PlaceId)
+                    .. " expected=" .. tostring(FAST_ROB_PLACE_ID))
+            end
             ui:Notify("Remote Inspector is available only in Fast Rob", api.Theme.Muted)
             ui:RefreshControls()
             return false
         end
 
         if enabled then
+            if api.LogTest then
+                api.LogTest("Remote Inspector enable requested | PlaceId=" .. tostring(game.PlaceId))
+            end
             local ok = install()
             Config.RemoteInspector = ok
             if ok then
-                ui:Notify("Remote Inspector enabled — check Xeno console after firing", api.Theme.Accent)
+                if api.LogTest then api.LogTest("Remote Inspector active; fire once to capture remote calls") end
+                ui:Notify("Remote Inspector enabled — fire once to capture calls", api.Theme.Accent)
             else
                 ui:RefreshControls()
             end
@@ -203,6 +224,7 @@ return function(api, ui)
 
         state.Active = false
         Config.RemoteInspector = false
+        if api.LogTest then api.LogTest("Remote Inspector disabled") end
         ui:Notify("Remote Inspector disabled", api.Theme.Muted)
         return true
     end
