@@ -114,7 +114,7 @@ function Window.new(api, Components)
         Position = UDim2.fromOffset(65, 16),
         Size = UDim2.fromOffset(110, 24),
         Text = api.Wordmark, RichText = true,
-        Font = Enum.Font.GothamBold,
+        Font = Enum.Font.GothamMedium,
         TextSize = 18,
         TextColor3 = Theme.Text,
     })
@@ -137,7 +137,7 @@ function Window.new(api, Components)
         Position = UDim2.fromOffset(18, 91),
         Size = UDim2.fromOffset(140, 15),
         Text = "NAVIGATION",
-        Font = Enum.Font.GothamBold,
+        Font = Enum.Font.GothamMedium,
         TextSize = 10,
         TextColor3 = Theme.Muted,
     })
@@ -183,7 +183,7 @@ function Window.new(api, Components)
     local headerBrand = U.Label(header, {
         Position = UDim2.fromOffset(17, 7),
         Size = UDim2.fromOffset(235,13),
-        Text = "MELON X  /  CONTROL CENTER",
+        Text = "MELON X  /  INTERFACE",
         Font = Enum.Font.GothamMedium,
         TextSize = 10,
         TextColor3 = Theme.Accent,
@@ -192,7 +192,7 @@ function Window.new(api, Components)
         Position = UDim2.fromOffset(16, 26),
         Size = UDim2.fromOffset(235,24),
         Text = "HOME",
-        Font = Enum.Font.GothamBold,
+        Font = Enum.Font.GothamMedium,
         TextSize = 17,
         TextColor3 = Theme.Text,
     })
@@ -217,7 +217,7 @@ function Window.new(api, Components)
     })
     local language = U.Button(header,{
         Position=UDim2.new(1,-418,0.5,-17),Size=UDim2.fromOffset(64,34),
-        Text=Config.Language,TextSize=13,Font=Enum.Font.GothamBold,
+        Text=Config.Language,TextSize=13,Font=Enum.Font.GothamMedium,
         BackgroundColor3=Theme.Panel2,TextColor3=Theme.Accent,ZIndex=8,
     })
     U.Corner(language,17)
@@ -363,7 +363,7 @@ function Window.new(api, Components)
     local customize = U.Button(header,{
         Position=UDim2.new(1,-234,0.5,-17),Size=UDim2.fromOffset(146,34),
         BackgroundColor3=Theme.Panel2,Text="Customize",TextColor3=Theme.Text,
-        Font=Enum.Font.GothamBold,TextSize=13,ZIndex=7,
+        Font=Enum.Font.GothamMedium,TextSize=13,ZIndex=7,
     })
     U.Corner(customize,17)
     U.Stroke(customize,Theme.Border,0.25,1)
@@ -427,7 +427,7 @@ function Window.new(api, Components)
     style:AddButton("Reset appearance","RESET",resetAppearance)
     style:Finish()
     local quiet = U.Button(left,{Position=UDim2.fromOffset(0,292),Size=UDim2.fromOffset(342,48),
-        BackgroundColor3=Theme.Panel2,Text="",TextSize=13,Font=Enum.Font.GothamBold})
+        BackgroundColor3=Theme.Panel2,Text="",TextSize=13,Font=Enum.Font.GothamMedium})
     U.Corner(quiet,18)
     local function refreshQuiet()
         quiet.Text = U.T(Config.Notifications == false and "Quiet mode   •   On" or "Quiet mode   •   Off")
@@ -441,7 +441,7 @@ function Window.new(api, Components)
     transparency(Config.MenuTransparency)
     local tiles = {}
     U.Label(left,{Position=UDim2.fromOffset(8,347),Size=UDim2.fromOffset(300,22),
-        Text="THEMES",TextSize=11,Font=Enum.Font.GothamBold,TextColor3=Theme.Muted})
+        Text="THEMES",TextSize=11,Font=Enum.Font.GothamMedium,TextColor3=Theme.Muted})
     for index,p in ipairs(Theme.Palettes) do
         local name,accent = p[1],p[2]
         local tile = U.Button(left,{
@@ -452,7 +452,7 @@ function Window.new(api, Components)
         U.Gradient(tile,p[3],p[5],24)
         local outline = U.Stroke(tile,Theme.Accents[accent],0.68,1)
         local tag = U.Label(tile,{Position=UDim2.fromOffset(10,0),Size=UDim2.new(1,-26,1,0),
-            Text=name,TextSize=13,Font=Enum.Font.GothamBold,TextColor3=Theme.Text})
+            Text=name,TextSize=13,Font=Enum.Font.GothamMedium,TextColor3=Theme.Text})
         local dot = U.New("Frame",tile,{Position=UDim2.new(1,-17,0.5,-4),Size=UDim2.fromOffset(8,8),
             BackgroundColor3=Theme.Accents[accent],BorderSizePixel=0})
         U.Corner(dot,4)
@@ -495,7 +495,7 @@ function Window.new(api, Components)
         local label = U.Label(parent, {
             Position = UDim2.fromOffset(x,y), Size = UDim2.fromOffset(w,h),
             Text = value, TextSize = size, TextColor3 = color or Theme.Text,
-            TextTruncate = Enum.TextTruncate.AtEnd, Font = Enum.Font.GothamBold,
+            TextTruncate = Enum.TextTruncate.AtEnd, Font = Enum.Font.GothamMedium,
         })
         if color == Theme.Accent then addThemeRefresh(function() label.TextColor3 = Theme.Accent end) end
         return label
@@ -687,7 +687,7 @@ function Window.new(api, Components)
             Position = UDim2.fromOffset(43, 0),
             Size = UDim2.new(1, -48, 1, 0),
             Text = name:sub(1,1) .. name:sub(2):lower(),
-            Font = Enum.Font.GothamBold,
+            Font = Enum.Font.GothamMedium,
             TextSize = 12,
             TextColor3 = Theme.Muted,
             ZIndex = 7,
@@ -866,7 +866,7 @@ function Window.new(api, Components)
     end
     for _, x in ipairs({222, 483}) do segment(x,11,x,37,1,rgb(125,109,155)) end
     local dockLogo = api.Melon(miniDock, 27, 11, 38, lilac, 71)
-    local dockBrand = label(76, 141, 22, api.Wordmark, Enum.Font.GothamBold)
+    local dockBrand = label(76, 141, 22, api.Wordmark, Enum.Font.GothamMedium)
     dockBrand.RichText = true
     local dockDragHandle = hit(0,222,"Drag")
     path(242,{0,17,18,17,18,29,0,29,0,17})
