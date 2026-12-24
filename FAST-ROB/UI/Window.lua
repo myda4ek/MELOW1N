@@ -325,13 +325,14 @@ function Window.new(api, Components)
     })
     local descriptions = {
         COMBAT = "TARGET CONFIGURATION / SAVED UI VALUES",
+        RAGE = "MOVEMENT / LOCAL CHARACTER CONTROLS",
         VISUALS = "CLIENT HUD / VISUAL PREFERENCES",
         WORLD = "WORLD PRESETS / SAVED UI VALUES",
         CONFIG = "SAVE / LOAD / AUTOMATIC RESTORE",
         SETTINGS = "CLIENT / INTERFACE / CONFIGURATION",
     }
-    local names = { "COMBAT", "VISUALS", "WORLD", "CONFIG", "SETTINGS" }
-    local icons = { "◈", "◉", "◇", "▣", "⚙" }
+    local names = { "COMBAT", "RAGE", "VISUALS", "WORLD", "CONFIG", "SETTINGS" }
+    local icons = { "◈", "⚡", "◉", "◇", "▣", "⚙" }
 
     for _, name in ipairs(names) do
         local root = U.New("Frame", content, {
