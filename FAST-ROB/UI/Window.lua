@@ -71,7 +71,7 @@ function Window.new(api, Components)
         BorderSizePixel = 0,
         ZIndex = 1,
     })
-    U.Corner(shadow, 19)
+    U.Corner(shadow, 29)
     local window = U.New("Frame", gui, {
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
@@ -81,9 +81,14 @@ function Window.new(api, Components)
         ClipsDescendants = true,
         ZIndex = 2,
     })
-    U.Corner(window, 18)
+    U.Corner(window, 27)
     local windowStroke = U.Stroke(window, Theme.Accent, 0.12, 1.35)
-    U.Gradient(window, Theme.Background, Theme.Panel, 90)
+    local snow = Color3.new(1,1,1)
+    window.BackgroundColor3 = snow
+    window.BackgroundTransparency = 0.09
+    windowStroke.Color = snow
+    local rimGradient = U.Gradient(windowStroke, Color3.fromRGB(176,175,255), Theme.Accent, 12)
+    U.Gradient(window, Color3.fromRGB(13,14,31), Color3.fromRGB(49,19,65), 22)
     local windowScale = U.New("UIScale", window, { Scale = 0.94 })
     local shadowScale = U.New("UIScale", shadow, { Scale = 0.94 })
     local function fitScale(value)
@@ -97,56 +102,28 @@ function Window.new(api, Components)
     U.Tween(TweenService, windowScale, 0.42, { Scale = initialScale }, Enum.EasingStyle.Quint)
     U.Tween(TweenService, shadowScale, 0.42, { Scale = initialScale }, Enum.EasingStyle.Quint)
 
-    local ambient = U.New("Frame", window, {
-        AnchorPoint = Vector2.new(1, 0),
-        Position = UDim2.new(1, 0, 0, -110),
-        Size = UDim2.fromOffset(440, 310),
-        BackgroundColor3 = Theme.Accent,
-        BackgroundTransparency = 0.94,
-        BorderSizePixel = 0,
-        ZIndex = 2,
-    })
-    U.Corner(ambient, 180)
-    U.Gradient(ambient, Theme.Accent, Theme.Background, 25)
-
-    local glow = U.New("Frame", window, {
-        Position = UDim2.fromOffset(18, 0),
-        Size = UDim2.new(1, -36, 0, 2),
-        BackgroundColor3 = Theme.Accent,
-        BorderSizePixel = 0,
-        ZIndex = 9,
-    })
-    U.Gradient(glow, Theme.Accent, Theme.Panel2, 0)
-
     local sidebar = U.New("Frame", window, {
-        Size = UDim2.new(0, 188, 1, 0),
-        BackgroundColor3 = Theme.Sidebar,
-        BorderSizePixel = 0,
-        ZIndex = 3,
+        Size = UDim2.new(0,188,1,0), BackgroundColor3 = Theme.Sidebar,
+        BackgroundTransparency = 0.24, BorderSizePixel = 0, ZIndex = 3,
     })
-    local logo = U.New("Frame", sidebar, {
-        Position = UDim2.fromOffset(16, 16),
-        Size = UDim2.fromOffset(40, 40),
-        BackgroundColor3 = Theme.Panel2,
-        BorderSizePixel = 0,
-        ZIndex = 5,
-    })
-    U.Corner(logo, 12)
-    U.Gradient(logo, Theme.Accent, Theme.Panel2, 45)
-    U.Stroke(logo, Theme.Accent, 0.38, 1)
-    U.Label(logo, {
-        Size = UDim2.fromScale(1, 1),
-        Text = "F",
-        Font = Enum.Font.GothamBlack,
-        TextSize = 23,
-        TextColor3 = Theme.Text,
-        TextXAlignment = Enum.TextXAlignment.Center,
-    })
+    U.Corner(sidebar, 26)
+    local wings = {}
+    for row = 0, 2 do
+        for i = 0, 4 do
+            local inset = row*7+i
+            local stripe = U.New("Frame", sidebar, {
+                Position = UDim2.fromOffset(16+inset, 26+row*7+i),
+                Size = UDim2.fromOffset(40-2*inset, 1),
+                BackgroundColor3 = Theme.Accent, BorderSizePixel = 0, ZIndex = 5,
+            })
+            table.insert(wings, stripe)
+        end
+    end
     U.Label(sidebar, {
         Position = UDim2.fromOffset(65, 16),
         Size = UDim2.fromOffset(110, 24),
         Text = "FAST ROB",
-        Font = Enum.Font.GothamBlack,
+        Font = Enum.Font.GothamBold,
         TextSize = 18,
         TextColor3 = Theme.Text,
     })
@@ -154,8 +131,8 @@ function Window.new(api, Components)
         Position = UDim2.fromOffset(66, 39),
         Size = UDim2.fromOffset(108, 15),
         Text = "PURPLE EDITION",
-        Font = Enum.Font.Code,
-        TextSize = 8,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 10,
         TextColor3 = Theme.Accent,
     })
     U.New("Frame", sidebar, {
@@ -168,9 +145,9 @@ function Window.new(api, Components)
     U.Label(sidebar, {
         Position = UDim2.fromOffset(18, 91),
         Size = UDim2.fromOffset(140, 15),
-        Text = "WORKSPACE",
+        Text = "NAVIGATION",
         Font = Enum.Font.GothamBold,
-        TextSize = 8,
+        TextSize = 10,
         TextColor3 = Theme.Muted,
     })
 
@@ -183,7 +160,7 @@ function Window.new(api, Components)
         BorderSizePixel = 0,
         ZIndex = 4,
     })
-    U.Corner(profile, 11)
+    U.Corner(profile, 23)
     local profileStroke = U.Stroke(profile, Theme.Border, 0.32, 1)
     local profileDot = U.New("Frame", profile, {
         Position = UDim2.fromOffset(12, 18),
@@ -198,7 +175,7 @@ function Window.new(api, Components)
         Size = UDim2.new(1, -35, 0, 17),
         Text = "XENO SESSION",
         Font = Enum.Font.GothamBold,
-        TextSize = 9,
+        TextSize = 11,
         TextColor3 = Theme.Text,
         ZIndex = 5,
     })
@@ -206,8 +183,8 @@ function Window.new(api, Components)
         Position = UDim2.fromOffset(27, 27),
         Size = UDim2.new(1, -35, 0, 16),
         Text = "CLIENT ACTIVE",
-        Font = Enum.Font.Code,
-        TextSize = 8,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 10,
         TextColor3 = Theme.Muted,
         ZIndex = 5,
     })
@@ -220,12 +197,13 @@ function Window.new(api, Components)
         BorderSizePixel = 0,
         ZIndex = 4,
     })
-    U.Corner(marker, 10)
+    U.Corner(marker, 22)
+    marker.BackgroundColor3 = snow
     U.Gradient(marker, Theme.Panel2, Theme.Hover, 0)
     local markerStroke = U.Stroke(marker, Theme.Accent, 0.55, 1)
     local markerLine = U.New("Frame", marker, {
-        Position = UDim2.fromOffset(0, 9),
-        Size = UDim2.fromOffset(3, 25),
+        Position = UDim2.fromOffset(156, 19),
+        Size = UDim2.fromOffset(5, 5),
         BackgroundColor3 = Theme.Accent,
         BorderSizePixel = 0,
         ZIndex = 5,
@@ -239,22 +217,34 @@ function Window.new(api, Components)
         BorderSizePixel = 0,
         ZIndex = 4,
     })
-    U.Corner(header, 13)
+    U.Corner(header, 30)
     local headerStroke = U.Stroke(header, Theme.Border, 0.22, 1)
-    U.Gradient(header, Theme.Panel, Theme.Panel2, 0)
+    header.BackgroundColor3 = snow
+    header.BackgroundTransparency = 0.12
+    headerStroke.Color = Theme.Accent
+    local band = U.Gradient(header, Theme.Background, Theme.Panel2, 0)
+    local function tintBand()
+        band.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(36,17,34)),
+            ColorSequenceKeypoint.new(0.39, Color3.fromRGB(13,14,31)),
+            ColorSequenceKeypoint.new(0.70, Color3.fromRGB(31,19,56)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(65,6,78):Lerp(Theme.Accent,0.18)),
+        })
+    end
+    tintBand()
     U.Label(header, {
         Position = UDim2.fromOffset(17, 7),
         Size = UDim2.new(0.7, 0, 0, 13),
         Text = "FAST ROB  /  CONTROL CENTER",
-        Font = Enum.Font.Code,
-        TextSize = 8,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 10,
         TextColor3 = Theme.Accent,
     })
     local pageTitle = U.Label(header, {
         Position = UDim2.fromOffset(16, 20),
         Size = UDim2.new(0.55, 0, 0, 24),
         Text = "COMBAT",
-        Font = Enum.Font.GothamBlack,
+        Font = Enum.Font.GothamBold,
         TextSize = 17,
         TextColor3 = Theme.Text,
     })
@@ -262,8 +252,8 @@ function Window.new(api, Components)
         Position = UDim2.fromOffset(17, 44),
         Size = UDim2.new(0.72, 0, 0, 13),
         Text = "TARGET CONFIGURATION / UI PROFILE",
-        Font = Enum.Font.Code,
-        TextSize = 8,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 10,
         TextColor3 = Theme.Muted,
     })
     local readyBadge = U.New("Frame", header, {
@@ -274,7 +264,7 @@ function Window.new(api, Components)
         BorderSizePixel = 0,
         ZIndex = 5,
     })
-    U.Corner(readyBadge, 8)
+    U.Corner(readyBadge, 14)
     U.Stroke(readyBadge, Theme.Border, 0.35, 1)
     local readyDot = U.New("Frame", readyBadge, {
         Position = UDim2.fromOffset(10, 10),
@@ -289,7 +279,7 @@ function Window.new(api, Components)
         Size = UDim2.new(1, -24, 1, 0),
         Text = "READY",
         Font = Enum.Font.GothamBold,
-        TextSize = 8,
+        TextSize = 10,
         TextColor3 = Theme.Good,
         ZIndex = 6,
     })
@@ -414,7 +404,7 @@ function Window.new(api, Components)
             Text = "",
             ZIndex = 6,
         })
-        U.Corner(button, 10)
+        U.Corner(button, 22)
         local tabStroke = U.Stroke(button, Theme.Accent, 1, 1)
         local icon = U.Label(button, {
             Position = UDim2.fromOffset(12, 0),
@@ -428,9 +418,9 @@ function Window.new(api, Components)
         local label = U.Label(button, {
             Position = UDim2.fromOffset(43, 0),
             Size = UDim2.new(1, -48, 1, 0),
-            Text = name,
+            Text = name:sub(1,1) .. name:sub(2):lower(),
             Font = Enum.Font.GothamBold,
-            TextSize = 10,
+            TextSize = 12,
             TextColor3 = Theme.Muted,
             ZIndex = 7,
         })
@@ -476,10 +466,12 @@ function Window.new(api, Components)
             BorderSizePixel = 0,
             ZIndex = 101,
         })
-        U.Corner(toast, 8)
+        U.Corner(toast, 21)
+        toast.BackgroundColor3 = snow
+        U.Gradient(toast, Theme.Background, Theme.Hover, 0)
         local edge = U.New("Frame", toast, {
-            Position = UDim2.fromOffset(0, 8),
-            Size = UDim2.new(0, 3, 1, -16),
+            Position = UDim2.fromOffset(12, 18),
+            Size = UDim2.fromOffset(6, 6),
             BackgroundColor3 = color or Theme.Accent,
             BackgroundTransparency = 1,
             BorderSizePixel = 0,
@@ -487,10 +479,10 @@ function Window.new(api, Components)
         })
         U.Corner(edge, 2)
         local label = U.Label(toast, {
-            Position = UDim2.fromOffset(13, 0),
-            Size = UDim2.new(1, -20, 1, 0),
-            Text = tostring(message),
-            TextSize = 10,
+            Position = UDim2.fromOffset(26, 0),
+            Size = UDim2.new(1, -38, 1, 0),
+            Text = tostring(message), TextWrapped = true,
+            TextSize = 12,
             TextColor3 = Theme.Text,
             TextTransparency = 1,
             ZIndex = 102,
@@ -520,21 +512,21 @@ function Window.new(api, Components)
         BorderSizePixel = 0,
         ZIndex = 20,
     })
-    U.Corner(watermark, 6)
+    U.Corner(watermark, 13)
     local watermarkStroke = U.Stroke(watermark, Theme.Border, 0.2, 1)
     local watermarkEdge = U.New("Frame", watermark, {
-        Position = UDim2.fromOffset(0, 5),
-        Size = UDim2.new(0, 2, 1, -10),
+        Position = UDim2.fromOffset(10, 10),
+        Size = UDim2.fromOffset(5, 5),
         BackgroundColor3 = Theme.Accent,
         BorderSizePixel = 0,
     })
     U.Corner(watermarkEdge, 2)
     local watermarkText = U.Label(watermark, {
-        Position = UDim2.fromOffset(11, 0),
+        Position = UDim2.fromOffset(22, 0),
         Size = UDim2.new(1, -15, 1, 0),
         Text = "FAST ROB  •  UI  |  -- FPS",
-        Font = Enum.Font.Code,
-        TextSize = 9,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 11,
         TextColor3 = Theme.Soft,
     })
 
@@ -887,12 +879,13 @@ function Window.new(api, Components)
     end)
 
     addThemeRefresh(function()
-        windowStroke.Color = Theme.Accent
+        rimGradient.Color = ColorSequence.new(Color3.fromRGB(176,175,255), Theme.Accent)
+        headerStroke.Color = Theme.Accent
+        tintBand()
         markerStroke.Color = Theme.Accent
         markerLine.BackgroundColor3 = Theme.Accent
         brandCaption.TextColor3 = Theme.Accent
-        glow.BackgroundColor3 = Theme.Accent
-        ambient.BackgroundColor3 = Theme.Accent
+        for _, stripe in ipairs(wings) do stripe.BackgroundColor3 = Theme.Accent end
         profileStroke.Color = Theme.Border
         watermarkEdge.BackgroundColor3 = Theme.Accent
         for _, tab in pairs(tabs) do
