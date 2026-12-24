@@ -14,7 +14,7 @@ return {
     AimFOV = 130,
     AimSmoothness = 35,
     Noclip = false,
-    NoclipKey = Enum.KeyCode.N,
+    NoclipKey = Enum.KeyCode.X,
 
     PlayerESP = false,
     Boxes = true,
