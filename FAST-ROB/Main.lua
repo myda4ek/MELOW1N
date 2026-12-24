@@ -17,7 +17,7 @@ if not player then error("FAST ROB: LocalPlayer unavailable") end
 if type(loadstring) ~= "function" then error("FAST ROB: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.3.37"
+local REVISION = "1.3.38"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
@@ -57,15 +57,19 @@ local function createIntro()
     card.AnchorPoint = Vector2.new(0.5, 0.5)
     card.Position = UDim2.fromScale(0.5, 0.5)
     card.Size = UDim2.fromOffset(370, 202)
-    card.BackgroundColor3 = Color3.fromRGB(17, 12, 27)
+    card.BackgroundColor3 = Color3.new(1,1,1)
+    local tint = Instance.new("UIGradient")
+    tint.Color = ColorSequence.new(Color3.fromRGB(13,14,31), Color3.fromRGB(64,17,83))
+    tint.Rotation = 18
+    tint.Parent = card
     card.BackgroundTransparency = 0.04
     card.BorderSizePixel = 0
     card.Parent = backdrop
     local cardCorner = Instance.new("UICorner")
-    cardCorner.CornerRadius = UDim.new(0, 16)
+    cardCorner.CornerRadius = UDim.new(0, 28)
     cardCorner.Parent = card
     local cardStroke = Instance.new("UIStroke")
-    cardStroke.Color = Color3.fromRGB(151, 92, 255)
+    cardStroke.Color = Color3.fromRGB(213, 143, 255)
     cardStroke.Transparency = 0.24
     cardStroke.Thickness = 1.2
     cardStroke.Parent = card
@@ -88,14 +92,15 @@ local function createIntro()
     ringStroke.Transparency = 0.12
     ringStroke.Parent = logoRing
 
-    local logo = Instance.new("TextLabel")
-    logo.Size = UDim2.fromScale(1, 1)
-    logo.BackgroundTransparency = 1
-    logo.Text = "F"
-    logo.Font = Enum.Font.GothamBlack
-    logo.TextSize = 26
-    logo.TextColor3 = Color3.fromRGB(250, 246, 255)
-    logo.Parent = logoRing
+    for row = 0, 2 do
+        local wing = Instance.new("Frame")
+        wing.Size = UDim2.fromOffset(30-row*9, 4)
+        wing.Position = UDim2.fromOffset(9+row*4.5, 15+row*7)
+        wing.BorderSizePixel = 0
+        wing.BackgroundColor3 = Color3.fromRGB(213,143,255)
+        wing.Parent = logoRing
+        Instance.new("UICorner", wing).CornerRadius = UDim.new(1,0)
+    end
 
     local title = Instance.new("TextLabel")
     title.AnchorPoint = Vector2.new(0.5, 0)
@@ -103,7 +108,7 @@ local function createIntro()
     title.Size = UDim2.new(1, -30, 0, 29)
     title.BackgroundTransparency = 1
     title.Text = "FAST ROB"
-    title.Font = Enum.Font.GothamBlack
+    title.Font = Enum.Font.GothamBold
     title.TextSize = 22
     title.TextColor3 = Color3.fromRGB(250, 246, 255)
     title.Parent = card
@@ -114,8 +119,8 @@ local function createIntro()
     subtitle.Size = UDim2.new(1, -30, 0, 15)
     subtitle.BackgroundTransparency = 1
     subtitle.Text = "INITIALIZING CLIENT"
-    subtitle.Font = Enum.Font.Code
-    subtitle.TextSize = 9
+    subtitle.Font = Enum.Font.GothamMedium
+    subtitle.TextSize = 11
     subtitle.TextColor3 = Color3.fromRGB(167, 139, 204)
     subtitle.Parent = card
 
@@ -131,7 +136,7 @@ local function createIntro()
 
     local fill = Instance.new("Frame")
     fill.Size = UDim2.fromScale(0, 1)
-    fill.BackgroundColor3 = Color3.fromRGB(171, 112, 255)
+    fill.BackgroundColor3 = Color3.fromRGB(213, 143, 255)
     fill.BorderSizePixel = 0
     fill.Parent = track
     local fillCorner = Instance.new("UICorner")
@@ -143,8 +148,8 @@ local function createIntro()
     status.Size = UDim2.new(1, -85, 0, 18)
     status.BackgroundTransparency = 1
     status.Text = "PREPARING MODULES..."
-    status.Font = Enum.Font.Code
-    status.TextSize = 8
+    status.Font = Enum.Font.GothamMedium
+    status.TextSize = 10
     status.TextColor3 = Color3.fromRGB(151, 133, 178)
     status.TextXAlignment = Enum.TextXAlignment.Left
     status.Parent = card
@@ -155,16 +160,16 @@ local function createIntro()
     percent.Size = UDim2.fromOffset(48, 18)
     percent.BackgroundTransparency = 1
     percent.Text = "0%"
-    percent.Font = Enum.Font.Code
-    percent.TextSize = 8
+    percent.Font = Enum.Font.GothamMedium
+    percent.TextSize = 10
     percent.TextColor3 = Color3.fromRGB(202, 171, 255)
     percent.TextXAlignment = Enum.TextXAlignment.Right
     percent.Parent = card
 
     local ringTween = TweenService:Create(
-        logoRing,
-        TweenInfo.new(2.8, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1),
-        { Rotation = 360 }
+        ringStroke,
+        TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        { Transparency = 0.68 }
     )
     ringTween:Play()
     TweenService:Create(backdrop, TweenInfo.new(0.24), {
