@@ -13,13 +13,6 @@ return {
     FOVCircle = true,
     AimFOV = 130,
     AimSmoothness = 35,
-    RemoteInspector = false,
-    SilentAim = false,
-    SilentAimWallCheck = true,
-    SilentAimFOV = 130,
-    SilentAimPart = "Head",
-    SilentAimPriority = "Closest to Crosshair",
-    SilentAimShowFOV = true,
 
     PlayerESP = false,
     Boxes = true,
