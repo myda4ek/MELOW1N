@@ -67,8 +67,8 @@ return function(api, ui)
     end)
 
     local inputConnection = UIS.InputBegan:Connect(function(input, processed)
-        if not api.Alive or processed or not enabled and ui:IsVisible()
-            or ui:IsVisible() or UIS:GetFocusedTextBox() or api.CaptureKeyFor then
+        if not api.Alive or processed or ui:IsVisible()
+            or UIS:GetFocusedTextBox() or api.CaptureKeyFor then
             return
         end
         if input.KeyCode == Config.NoclipKey then
