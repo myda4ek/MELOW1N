@@ -1,4 +1,4 @@
--- FAST ROB | premium dark-purple interface
+-- MELON X | premium dark-purple interface
 local Window = {}
 
 function Window.new(api, Components)
@@ -31,7 +31,7 @@ function Window.new(api, Components)
     local self = {}
     local pages, tabs, connections = {}, {}, {}
     local refreshers = api.Refreshers
-    local currentTab, visible, unloaded = "COMBAT", true, false
+    local currentTab, visible, unloaded = "HOME", true, false
     local dragging, dragStart, dragOrigin = false, nil, nil
     local dragTarget
     local dockDragging, dockDragStart, dockDragOrigin, dockTarget = false, nil, nil, nil
@@ -107,22 +107,11 @@ function Window.new(api, Components)
         BackgroundTransparency = 0.24, BorderSizePixel = 0, ZIndex = 3,
     })
     U.Corner(sidebar, 26)
-    local wings = {}
-    for row = 0, 2 do
-        for i = 0, 4 do
-            local inset = row*7+i
-            local stripe = U.New("Frame", sidebar, {
-                Position = UDim2.fromOffset(16+inset, 26+row*7+i),
-                Size = UDim2.fromOffset(40-2*inset, 1),
-                BackgroundColor3 = Theme.Accent, BorderSizePixel = 0, ZIndex = 5,
-            })
-            table.insert(wings, stripe)
-        end
-    end
+    local emblemParts = api.Melon(sidebar, 17, 23, 38, Theme.Accent, 5)
     U.Label(sidebar, {
         Position = UDim2.fromOffset(65, 16),
         Size = UDim2.fromOffset(110, 24),
-        Text = "FAST ROB",
+        Text = api.Wordmark, RichText = true,
         Font = Enum.Font.GothamBold,
         TextSize = 18,
         TextColor3 = Theme.Text,
@@ -197,53 +186,37 @@ function Window.new(api, Components)
     U.Label(header, {
         Position = UDim2.fromOffset(17, 7),
         Size = UDim2.new(0.7, 0, 0, 13),
-        Text = "FAST ROB  /  CONTROL CENTER",
+        Text = "MELON X  /  CONTROL CENTER",
         Font = Enum.Font.GothamMedium,
         TextSize = 10,
         TextColor3 = Theme.Accent,
     })
     local pageTitle = U.Label(header, {
-        Position = UDim2.fromOffset(16, 20),
+        Position = UDim2.fromOffset(16, 26),
         Size = UDim2.new(0.55, 0, 0, 24),
-        Text = "COMBAT",
+        Text = "HOME",
         Font = Enum.Font.GothamBold,
         TextSize = 17,
         TextColor3 = Theme.Text,
     })
-    local pageSubtitle = U.Label(header, {
-        Position = UDim2.fromOffset(17, 44),
-        Size = UDim2.new(0.72, 0, 0, 13),
-        Text = "TARGET CONFIGURATION / UI PROFILE",
-        Font = Enum.Font.GothamMedium,
-        TextSize = 10,
-        TextColor3 = Theme.Muted,
+    local searchBox = U.New("Frame",header,{
+        Position=UDim2.new(1,-344,0.5,-17), Size=UDim2.fromOffset(256,34),
+        BackgroundColor3=Theme.Panel2, BorderSizePixel=0, ZIndex=7, Visible=false,
     })
-    local readyBadge = U.New("Frame", header, {
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -104, 0.5, 0),
-        Size = UDim2.fromOffset(94, 27),
-        BackgroundColor3 = Theme.Panel2,
-        BorderSizePixel = 0,
-        ZIndex = 5,
+    U.Corner(searchBox,17)
+    U.Stroke(searchBox,Theme.Border,0.25,1)
+    local lens = U.New("Frame",searchBox,{
+        Position=UDim2.fromOffset(13,10),Size=UDim2.fromOffset(11,11),BackgroundTransparency=1,ZIndex=8,
     })
-    U.Corner(readyBadge, 14)
-    U.Stroke(readyBadge, Theme.Border, 0.35, 1)
-    local readyDot = U.New("Frame", readyBadge, {
-        Position = UDim2.fromOffset(10, 10),
-        Size = UDim2.fromOffset(7, 7),
-        BackgroundColor3 = Theme.Good,
-        BorderSizePixel = 0,
-        ZIndex = 6,
-    })
-    U.Corner(readyDot, 5)
-    U.Label(readyBadge, {
-        Position = UDim2.fromOffset(22, 0),
-        Size = UDim2.new(1, -24, 1, 0),
-        Text = "READY",
-        Font = Enum.Font.GothamBold,
-        TextSize = 10,
-        TextColor3 = Theme.Good,
-        ZIndex = 6,
+    U.Corner(lens,6)
+    U.Stroke(lens,Theme.Accent,0,1.5)
+    U.New("Frame",searchBox,{Position=UDim2.fromOffset(22,22),Size=UDim2.fromOffset(7,2),
+        Rotation=45, BackgroundColor3=Theme.Accent, BorderSizePixel=0, ZIndex=8})
+    local search = U.New("TextBox",searchBox,{
+        Position=UDim2.fromOffset(36,0), Size=UDim2.fromOffset(208,34), Text="",
+        ClearTextOnFocus=false, BackgroundTransparency=1, PlaceholderText="Search settings",
+        TextXAlignment=Enum.TextXAlignment.Left, Font=Enum.Font.GothamMedium, TextSize=13,
+        TextColor3=Theme.Text, PlaceholderColor3=Theme.Muted, ZIndex=8,
     })
     local hideButton = U.Button(header, {
         Position = UDim2.new(1, -62, 0.5, -12),
@@ -275,15 +248,9 @@ function Window.new(api, Components)
         BackgroundTransparency = 1,
         ZIndex = 3,
     })
-    local descriptions = {
-        COMBAT = "TARGET CONFIGURATION / SAVED UI VALUES",
-        RAGE = "MOVEMENT / LOCAL CHARACTER CONTROLS",
-        VISUALS = "CLIENT HUD / VISUAL PREFERENCES",
-        WORLD = "WORLD PRESETS / SAVED UI VALUES",
-        CONFIG = "SAVE / LOAD / AUTOMATIC RESTORE",
-        SETTINGS = "CLIENT / INTERFACE / CONFIGURATION",
-    }
-    local names = { "COMBAT", "RAGE", "VISUALS", "WORLD", "CONFIG", "SETTINGS" }
+    local empty = U.Label(content,{Text="No matching settings",Visible=false,
+        Size=UDim2.new(1,0,0,64),TextXAlignment=Enum.TextXAlignment.Center,TextColor3=Theme.Muted})
+    local names = { "HOME", "COMBAT", "RAGE", "VISUALS", "WORLD", "CONFIG", "SETTINGS" }
     -- Local line art keeps the navigation independent of font glyph coverage.
     local function drawIcon(button, name)
         local canvas = U.New("Frame", button, {
@@ -315,7 +282,9 @@ function Window.new(api, Components)
             U.Corner(circle, radius)
             table.insert(rings, U.Stroke(circle, Theme.Accent, 0, 1.6))
         end
-        if name == "COMBAT" then
+        if name == "HOME" then
+            path({2,9,10,2,18,9,18,18,12,18,12,12,8,12,8,18,2,18,2,9})
+        elseif name == "COMBAT" then
             ring(10,10,7)
             path({1,10,5,10}) path({15,10,19,10})
             path({10,1,10,5}) path({10,15,10,19})
@@ -354,7 +323,7 @@ function Window.new(api, Components)
         })
         local pageScale = U.New("UIScale", root, { Scale = 1 })
         local columns = {}
-        for col = 1, 2 do
+        for col = 1, (name == "HOME" and 0 or 2) do
             local x = col == 1 and 0 or 0.515
             local scroll = U.New("ScrollingFrame", root, {
                 Position = UDim2.new(x, 0, 0, 0),
@@ -381,14 +350,94 @@ function Window.new(api, Components)
             end)
             table.insert(columns, scroll)
         end
-        pages[name] = { Root = root, Columns = columns, Scale = pageScale }
+        pages[name] = { Root = root, Columns = columns, Scale = pageScale, Sections = {} }
     end
+
+    local home = pages.HOME.Root
+    local function panel(x, y, w, h, tint)
+        local box = U.New("Frame", home, {
+            Position = UDim2.fromOffset(x,y), Size = UDim2.fromOffset(w,h),
+            BackgroundColor3 = snow, BackgroundTransparency = 0.12, BorderSizePixel = 0,
+        })
+        U.Corner(box, 22)
+        U.Stroke(box, Theme.Border, 0.35, 1)
+        U.Gradient(box, tint or Color3.fromRGB(42,31,64), Color3.fromRGB(18,15,34), 28)
+        return box
+    end
+    local function caption(parent,x,y,w,h,value,size,color)
+        return U.Label(parent, {
+            Position = UDim2.fromOffset(x,y), Size = UDim2.fromOffset(w,h),
+            Text = value, TextSize = size, TextColor3 = color or Theme.Text,
+            TextTruncate = Enum.TextTruncate.AtEnd, Font = Enum.Font.GothamBold,
+        })
+    end
+    local hero = panel(2,2,700,154,Color3.fromRGB(88,39,116))
+    local emblem = U.New("Frame",hero,{
+        AnchorPoint = Vector2.new(0.5,0.5), Position = UDim2.fromOffset(80,80),
+        Size = UDim2.fromOffset(92,68), BackgroundTransparency = 1,
+    })
+    api.Melon(emblem,0,0,92,Color3.fromRGB(213,143,255),5)
+    local zoom = U.New("UIScale",emblem,{Scale=1})
+    caption(hero,154,37,300,46,api.Wordmark,34).RichText = true
+    caption(hero,155,87,320,20,"Welcome, " .. S.LocalPlayer.DisplayName,14,Theme.Soft)
+    caption(hero,510,51,165,16,"SESSION TIME",11,Theme.Accent)
+    local clock = caption(hero,510,73,170,34,"00:00:00",26)
+    local chart = panel(2,172,700,218)
+    caption(chart,24,18,300,18,"FRAME RATE  /  30 SEC",11,Theme.Muted)
+    local rate = caption(chart,24,39,240,36,"-- FPS",26)
+    caption(chart,510,18,160,18,"NETWORK",11,Theme.Muted)
+    local latency = caption(chart,510,39,160,36,"-- ms",26)
+    local bars, history, started = {}, {}, time()
+    for i=1,60 do
+        local bar = U.New("Frame",chart,{
+            AnchorPoint = Vector2.new(0,1), Position = UDim2.fromOffset(22+(i-1)*11,194),
+            Size = UDim2.fromOffset(7,3), BorderSizePixel = 0,
+            BackgroundColor3 = Theme.Accent, BackgroundTransparency = 0.8,
+        })
+        U.Corner(bar,4)
+        bars[i] = bar
+    end
+    local function updateHome(fps,ping)
+        table.insert(history,fps)
+        if #history > #bars then table.remove(history,1) end
+        if currentTab ~= "HOME" or not visible then return end
+        local t = math.floor(time()-started)
+        clock.Text = string.format("%02d:%02d:%02d",math.floor(t/3600),math.floor(t/60)%60,t%60)
+        rate.Text, latency.Text = fps .. " FPS", ping
+        local peak = math.max(60,table.unpack(history))
+        for i,bar in ipairs(bars) do
+            local sample = history[i-#bars+#history]
+            if sample then
+                bar.BackgroundColor3 = Theme.Accent
+                bar.BackgroundTransparency = 0.55*(1-i/#bars)
+                local target = UDim2.fromOffset(7,math.max(3,math.floor(104*sample/peak)))
+                if bar.Size ~= target then U.Tween(TweenService,bar,0.22,{Size=target},Enum.EasingStyle.Quint) end
+            end
+        end
+    end
+    local function filterPage()
+        local page = pages[currentTab]
+        local query = search.Text:lower():match("^%s*(.-)%s*$")
+        local found = false
+        for _,section in ipairs(page.Sections) do
+            if section:Filter(query) then found = true end
+        end
+        for _,column in ipairs(page.Columns) do column.CanvasPosition = Vector2.new(0,0) end
+        empty.Visible = currentTab ~= "HOME" and query ~= "" and not found
+    end
+    connect(search:GetPropertyChangedSignal("Text"),filterPage)
 
     local function showTab(name)
         if not pages[name] or (currentTab == name and pages[name].Root.Visible) then return end
         currentTab = name
         pageTitle.Text = name
-        pageSubtitle.Text = descriptions[name]
+        searchBox.Visible = name ~= "HOME"
+        if search.Text ~= "" then search.Text = "" end
+        filterPage()
+        if name == "HOME" then
+            zoom.Scale = 0.76
+            U.Tween(TweenService,zoom,0.52,{Scale=1},Enum.EasingStyle.Quint)
+        end
         for tabName, tab in pairs(tabs) do
             local active = tabName == name
             tab.Label.TextColor3 = active and Theme.Text or Theme.Muted
@@ -415,6 +464,20 @@ function Window.new(api, Components)
         end
     end
 
+    for i,name in ipairs({"VISUALS","CONFIG","SETTINGS"}) do
+        local shortcut = U.Button(home,{
+            Position=UDim2.fromOffset(2+(i-1)*238,408),Size=UDim2.fromOffset(224,88),
+            Text="", BackgroundColor3=Theme.Panel2, BackgroundTransparency=0.2,
+        })
+        U.Corner(shortcut,20)
+        local border = U.Stroke(shortcut,Theme.Accent,0.7,1)
+        drawIcon(shortcut,name)
+        caption(shortcut,49,0,140,88,name:sub(1,1)..name:sub(2):lower(),15)
+        caption(shortcut,192,0,24,88,"›",24,Theme.Accent)
+        connect(shortcut.MouseEnter,function() U.Tween(TweenService,border,0.16,{Transparency=0.1},Enum.EasingStyle.Quint) end)
+        connect(shortcut.MouseLeave,function() U.Tween(TweenService,border,0.16,{Transparency=0.7},Enum.EasingStyle.Quint) end)
+        connect(shortcut.Activated,function() showTab(name) end)
+    end
     for index, name in ipairs(names) do
         local y = 128 + (index - 1) * 48
         local button = U.Button(sidebar, {
@@ -537,7 +600,7 @@ function Window.new(api, Components)
     local watermarkText = U.Label(watermark, {
         Position = UDim2.fromOffset(22, 0),
         Size = UDim2.new(1, -15, 1, 0),
-        Text = "FAST ROB  •  UI  |  -- FPS",
+        Text = "MELON X  •  UI  |  -- FPS",
         Font = Enum.Font.GothamMedium,
         TextSize = 11,
         TextColor3 = Theme.Soft,
@@ -613,13 +676,8 @@ function Window.new(api, Components)
         end
     end
     for _, x in ipairs({222, 483}) do segment(x,11,x,37,1,rgb(125,109,155)) end
-    for row = 0, 2 do
-        for i = 0, 4 do
-            local inset = row*7+i
-            segment(29+inset,16+row*7+i,68-inset,16+row*7+i,1.25)
-        end
-    end
-    label(76, 141, 22, "FAST ROB", Enum.Font.GothamBold)
+    api.Melon(miniDock, 27, 11, 38, lilac, 71)
+    label(76, 141, 22, api.Wordmark, Enum.Font.GothamBold).RichText = true
     local dockDragHandle = hit(0,222,"Drag")
     path(242,{0,17,18,17,18,29,0,29,0,17})
     segment(251,29,251,32)
@@ -628,9 +686,10 @@ function Window.new(api, Components)
     path(365,{0,25,6,25,10,16,16,32,20,24,26,24})
     local dockPing = label(398, 83, 18, "-- ms")
     hit(223,259,"OpenMenu").Activated:Connect(function() self:SetVisible(true) end)
-    path(502,{0,15,18,15,18,27,13,32,8,32,4,36,4,32,0,32,0,15})
-    segment(510,19,510,25)
-    segment(515,19,515,25)
+    path(500,{0,19,3,13,21,13,21,27,15,33,10,33,5,37,5,33,0,33,0,19})
+    path(500,{3,13,3,29,8,29,8,33,12,29,16,29,21,24})
+    segment(510,18,510,24,2.5)
+    segment(516,18,516,24,2.5)
     label(529,88,16,"defom1ne")
     path(617,{0,24,20,15,16,33,7,27,0,24})
     path(617,{7,27,15,20})
@@ -757,7 +816,9 @@ function Window.new(api, Components)
         if not page or not page.Columns[column] then
             error("Invalid page or column: " .. tostring(pageName))
         end
-        return Components.CreateSection(page.Columns[column], title, subtitle)
+        local section = Components.CreateSection(page.Columns[column], title, subtitle)
+        table.insert(page.Sections,section)
+        return section
     end
 
     function self:RefreshControls()
@@ -898,7 +959,7 @@ function Window.new(api, Components)
         markerStroke.Color = Theme.Accent
         markerLine.BackgroundColor3 = Theme.Accent
         brandCaption.TextColor3 = Theme.Accent
-        for _, stripe in ipairs(wings) do stripe.BackgroundColor3 = Theme.Accent end
+        for _, part in ipairs(emblemParts) do part.BackgroundColor3 = Theme.Accent end
         watermarkEdge.BackgroundColor3 = Theme.Accent
         for _, tab in pairs(tabs) do
             tab.Stroke.Color = Theme.Accent
@@ -965,15 +1026,16 @@ function Window.new(api, Components)
         end
         frameCount, elapsed = frameCount + 1, elapsed + dt
         if elapsed >= 0.5 then
-            local fps = math.floor(frameCount / elapsed)
-            watermarkText.Text = string.format("FAST ROB  •  UI  |  %d FPS", fps)
+            local fps = math.floor(frameCount / elapsed + 0.5)
+            watermarkText.Text = string.format("MELON X  •  UI  |  %d FPS", fps)
             dockFps.Text = tostring(fps) .. " FPS"
-            if miniDock.Visible then
+            if miniDock.Visible or (visible and currentTab == "HOME") then
                 local ok, ping = pcall(function()
                     return game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue()
                 end)
                 dockPing.Text = ok and type(ping) == "number" and string.format("%.0f ms", ping) or "-- ms"
             end
+            updateHome(fps,dockPing.Text)
             frameCount, elapsed = 0, 0
         end
         if Config.CrosshairEnabled and Workspace.CurrentCamera then
@@ -997,7 +1059,7 @@ function Window.new(api, Components)
     end)
 
     api.Notify = function(message, color) self:Notify(message, color) end
-    showTab("COMBAT")
+    showTab("HOME")
     self:SetVisible(true)
     watermark.Visible = Config.WatermarkEnabled ~= false
     return self
