@@ -15,12 +15,20 @@ return function(api, ui)
     silent:AddToggle("Enable silent aim", "SilentAim", false, function(value)
         if api.SetSilentAim then api.SetSilentAim(value) end
     end)
+    silent:AddDropdown("Target part", "SilentAimPart", { "Head", "HumanoidRootPart", "UpperTorso" }, "Head")
+    silent:AddDropdown("Target priority", "SilentAimPriority", {
+        "Closest to Crosshair", "Lowest Health", "Closest Distance"
+    }, "Closest to Crosshair")
     silent:AddToggle("Wall check", "SilentAimWallCheck", true)
+    silent:AddToggle("Show FOV", "SilentAimShowFOV", true)
     silent:AddSlider("Silent FOV", "SilentAimFOV", 25, 400, 130, 1)
     silent:AddButton("Reset silent aim", "RESET", function()
         api.Config.SilentAim = false
         api.Config.SilentAimWallCheck = api.Defaults.SilentAimWallCheck
         api.Config.SilentAimFOV = api.Defaults.SilentAimFOV
+        api.Config.SilentAimPart = api.Defaults.SilentAimPart
+        api.Config.SilentAimPriority = api.Defaults.SilentAimPriority
+        api.Config.SilentAimShowFOV = api.Defaults.SilentAimShowFOV
         if api.SetSilentAim then api.SetSilentAim(false) end
         ui:RefreshControls()
         ui:Notify("Silent Aim settings restored", api.Theme.Accent)
