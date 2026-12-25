@@ -37,9 +37,12 @@ return {
     WatermarkEnabled = true,
     MoneyHUD = false,
 
-    OwnTraces = false, EnemyTraces = false, HitRings = false,
-    OwnColor = "Theme", EnemyColor = "RED", RingColor = "GOLD",
-    TraceTime = 0.35, RingTime = 1.2,
+    ReduxEnabled = false,
+    ReduxPreset = "Clean",
+    ReduxIntensity = 65,
+    ReduxBloom = true,
+    ReduxSunRays = false,
+
     SkyStyle = "Original", SnowEnabled = false, SnowRate = 100, SnowWind = true,
     Fullbright = false,
     RemoveFog = false,
