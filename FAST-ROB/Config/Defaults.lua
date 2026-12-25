@@ -42,6 +42,8 @@ return {
     ReduxIntensity = 65,
     ReduxBloom = true,
     ReduxSunRays = false,
+    FPSBoost = false,
+    FPSBoostPreset = "Balanced",
 
     SkyStyle = "Original", SnowEnabled = false, SnowRate = 100, SnowWind = true,
     Fullbright = false,
