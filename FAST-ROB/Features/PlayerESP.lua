@@ -112,6 +112,7 @@ return function(api, ui)
     local function remove(player)
         local data = tracked[player]
         if not data then return end
+        if data.MoneyConnection then data.MoneyConnection:Disconnect() end
         for _, item in pairs(data) do
             if typeof(item) == "Instance" then item:Destroy() end
         end
@@ -164,55 +165,47 @@ return function(api, ui)
             return nil
         end
         if type(value) ~= "string" then return nil end
-
-        local normalized = string.lower(value)
-            :gsub(",", "")
-            :gsub("%$", "")
-            :gsub("%s+", "")
-            :gsub("usd$", "")
-        local numeric, suffix = normalized:match("^([+-]?%d+%.?%d*)([kmb]?)$")
-        local amount = numeric and tonumber(numeric)
-        if not amount then return nil end
-
-        local multiplier = 1
-        if suffix == "k" then multiplier = 1000
-        elseif suffix == "m" then multiplier = 1000000
-        elseif suffix == "b" then multiplier = 1000000000 end
-        return amount * multiplier
+        local cleaned = value:lower():gsub(",", ""):gsub("%s+", "")
+            :gsub("%$", ""):gsub("usd$", "")
+        local number, suffix = cleaned:match("^([+-]?%d+%.?%d*)([kmb]?)$")
+        if not number then return nil end
+        local multiplier = ({ k = 1000, m = 1000000, b = 1000000000 })[suffix] or 1
+        return tonumber(number) * multiplier
     end
 
-    local function normalizeMoneyKey(name)
-        return string.lower(tostring(name)):gsub("[^%w]", "")
+    local function normalizeKey(name)
+        return tostring(name):lower():gsub("[^%w]", "")
     end
 
-    local function moneyNameScore(name)
-        local key = normalizeMoneyKey(name)
-        local exact = {
-            cash = 120,
-            money = 110,
-            dollars = 110,
-            wallet = 100,
-            inventorycash = 130,
-            inventorymoney = 130,
-            inventorydollars = 130,
-            carriedcash = 130,
-            carriedmoney = 130,
-            carrieddollars = 130,
-            cashinbag = 125,
-            moneyinbag = 125,
-            dollarsinbag = 125,
-        }
-        return exact[key] or 0
-    end
+    -- Do not confuse carried money with bank balances or leaderstats.
+    local explicitMoneyNames = {
+        inventorycash = true, inventorymoney = true, inventorydollars = true,
+        carriedcash = true, carriedmoney = true, carrieddollars = true,
+        cashinbag = true, moneyinbag = true, dollarsinbag = true,
+        pocketcash = true, pocketmoney = true, bagcash = true, bagmoney = true,
+        walletcash = true, walletmoney = true,
+    }
+    local simpleMoneyNames = {
+        cash = true, money = true, dollars = true,
+        cashamount = true, moneyamount = true, dollaramount = true,
+        amount = true, balance = true, value = true,
+    }
+    local inventoryContainers = {
+        inventory = true, backpack = true, carrieditems = true,
+        cashbag = true, moneybag = true, bag = true,
+        pocket = true, pockets = true, wallet = true, loot = true,
+    }
 
-    local function isInventoryData(instance, player)
-        local current = instance
-        while current and current ~= player do
-            local key = normalizeMoneyKey(current.Name)
-            if key:find("inventory", 1, true)
-                or key == "cashbag"
-                or key == "moneybag"
-                or key == "carrieditems" then
+    local function insideInventory(item, player, character)
+        local current = item
+        while current and current ~= player and current ~= character do
+            local key = normalizeKey(current.Name)
+            if inventoryContainers[key] or key:find("inventory", 1, true) then
+                return true
+            end
+            if current:IsA("Tool")
+                and (key:find("cash", 1, true) or key:find("money", 1, true)
+                    or key:find("dollar", 1, true)) then
                 return true
             end
             current = current.Parent
@@ -223,84 +216,118 @@ return function(api, ui)
     local function formatMoney(value)
         local negative = value < 0
         local whole = tostring(math.floor(math.abs(value) + 0.5))
-        local reversed = whole:reverse():gsub("(%d%d%d)", "%1,")
-        whole = reversed:reverse():gsub("^,", "")
+        whole = whole:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "")
         return (negative and "-$" or "$") .. whole
     end
 
-    local function findPlayerMoney(player)
-        local bestAmount, bestScore
-        local ambiguous = false
-
-        local function consider(value, name)
-            local score = moneyNameScore(name)
-            if score <= 0 then return end
+    -- Only replicated, explicitly identified inventory amounts are trusted.
+    -- Unreplicated wallet data is unknown, NEVER guessed from the leaderboard.
+    local function findPlayerMoney(player, character)
+        local best, ambiguous = nil, false
+        local function consider(value, name, source, attribute, fromInventory, direct)
+            local key = normalizeKey(name)
+            local explicit = explicitMoneyNames[key] == true
+            if not explicit and not (fromInventory and simpleMoneyNames[key]) then return end
             local amount = parseMoney(value)
             if amount == nil then return end
 
-            if not bestScore or score > bestScore then
-                bestAmount, bestScore, ambiguous = amount, score, false
-            elseif score == bestScore and amount ~= bestAmount then
+            local score = explicit and (direct and 160 or 140) or 115
+            if fromInventory then score = score + 5 end
+            if not best or score > best.score then
+                best = {amount = amount, score = score, source = source, attribute = attribute}
+                ambiguous = false
+            elseif score == best.score and best.amount ~= amount then
                 ambiguous = true
             end
         end
 
-        -- Direct player attributes are accepted only when explicitly named
-        -- as carried/inventory money, never generic Cash or leaderstats.
-        local attrOk, playerAttributes = pcall(function()
-            return player:GetAttributes()
-        end)
-        if attrOk and type(playerAttributes) == "table" then
-            for name, value in pairs(playerAttributes) do
-                local key = normalizeMoneyKey(name)
-                if key == "inventorycash" or key == "inventorymoney"
-                    or key == "inventorydollars" or key == "carriedcash"
-                    or key == "carriedmoney" or key == "carrieddollars"
-                    or key == "cashinbag" or key == "moneyinbag"
-                    or key == "dollarsinbag" then
-                    consider(value, name)
+        local function inspect(item)
+            local direct = item == player or item == character
+            local inInventory = insideInventory(item, player, character)
+            if item:IsA("IntValue") or item:IsA("NumberValue") or item:IsA("StringValue") then
+                consider(item.Value, item.Name, item, nil, inInventory, direct)
+            end
+
+            -- Keep attribute scans narrow to prevent inventory ESP stutters.
+            if direct or inInventory or item:IsA("Folder")
+                or item:IsA("Configuration") then
+                local ok, attributes = pcall(function() return item:GetAttributes() end)
+                if ok then
+                    for name, value in pairs(attributes) do
+                        consider(value, name, item, name, inInventory, direct)
+                    end
+                end
+            end
+
+            -- Some cash tools encode the carried amount directly in "$100".
+            if item:IsA("Tool") and inInventory then
+                local text = item.Name:match("%$[%d,.]+")
+                if text then
+                    consider(text, "cash", item, "ToolName", true, false)
                 end
             end
         end
 
-        local ok, descendants = pcall(function()
-            return player:GetDescendants()
-        end)
-        if ok then
-            for _, item in ipairs(descendants) do
-                if isInventoryData(item, player) then
-                    local attributesOk, attributes = pcall(function()
-                        return item:GetAttributes()
-                    end)
-                    if attributesOk and type(attributes) == "table" then
-                        for name, value in pairs(attributes) do
-                            consider(value, name)
-                        end
-                    end
-
-                    if item:IsA("IntValue") or item:IsA("NumberValue") or item:IsA("StringValue") then
-                        local valueOk, value = pcall(function()
-                            return item.Value
-                        end)
-                        if valueOk then
-                            consider(value, item.Name)
-                        end
-                    end
-                end
-            end
+        local function scanTree(root)
+            inspect(root)
+            for _, item in ipairs(root:GetDescendants()) do inspect(item) end
         end
 
-        -- Never fall back to leaderstats or unrelated player values: those
-        -- may be bank balance, lifetime earnings, or another wallet amount.
+        inspect(player)
+        for _, child in ipairs(player:GetChildren()) do
+            if child:IsA("Folder") or child:IsA("Configuration")
+                or child:IsA("Backpack") then
+                scanTree(child)
+            elseif child:IsA("IntValue") or child:IsA("NumberValue")
+                or child:IsA("StringValue") then
+                inspect(child)
+            end
+        end
+        if character then scanTree(character) end
         if ambiguous then return nil end
-        return bestAmount
+        return best
+    end
+
+    local function clearMoneyWatcher(data)
+        if data.MoneyConnection then
+            data.MoneyConnection:Disconnect()
+            data.MoneyConnection = nil
+        end
     end
 
     local function getPlayerMoney(player, character, data)
         local now = os.clock()
-        if now >= data.MoneyRefreshAt then
-            data.MoneyValue = findPlayerMoney(player)
-            data.MoneyRefreshAt = now + 20
+        if data.MoneyCharacter ~= character then
+            data.MoneyCharacter = character
+            data.MoneyRefreshAt = 0
+            clearMoneyWatcher(data)
+        end
+        if now < data.MoneyRefreshAt then return data.MoneyValue end
+
+        clearMoneyWatcher(data)
+        local found = findPlayerMoney(player, character)
+        data.MoneyValue = found and found.amount or nil
+        -- Spread rescans slightly to avoid a synchronized 20-second hitch.
+        data.MoneyRefreshAt = now + 20 + (player.UserId % 7) * 0.23
+
+        if found and found.source and found.attribute ~= "ToolName" then
+            local function changed()
+                if not api.Alive then return end
+                local value
+                if found.attribute then
+                    value = found.source:GetAttribute(found.attribute)
+                else
+                    value = found.source.Value
+                end
+                data.MoneyValue = parseMoney(value)
+                if data.MoneyValue == nil then data.MoneyRefreshAt = 0 end
+            end
+            if found.attribute then
+                data.MoneyConnection = found.source
+                    :GetAttributeChangedSignal(found.attribute):Connect(changed)
+            else
+                data.MoneyConnection = found.source:GetPropertyChangedSignal("Value"):Connect(changed)
+            end
         end
         return data.MoneyValue
     end
@@ -359,13 +386,13 @@ return function(api, ui)
         data.Name.Text = player.DisplayName
         data.Name.Visible = Config.Names ~= false
 
-        local money = Config.PlayerMoneyESP and getPlayerMoney(player, character, data) or nil
-        if money ~= nil then
+        if Config.PlayerMoneyESP then
+            local money = getPlayerMoney(player, character, data)
             data.Money.AnchorPoint = Vector2.new(0.5, 0)
             data.Money.Position = UDim2.fromOffset(x + width / 2, y - (Config.Names ~= false and 32 or 17))
-            data.Money.Size = UDim2.fromOffset(math.max(width, 60), 14)
-            data.Money.Text = formatMoney(money)
-            data.Money.TextColor3 = Theme.Good
+            data.Money.Size = UDim2.fromOffset(math.max(width, 70), 14)
+            data.Money.Text = money ~= nil and formatMoney(money) or "$ --"
+            data.Money.TextColor3 = money ~= nil and Theme.Good or Theme.Muted
             data.Money.Visible = true
         else
             data.Money.Visible = false
