@@ -2,6 +2,10 @@
 
 Modular Roblox client UI and client-side features. Designed for controlled/private test experiences.
 
+## Client 1.3.44
+- Added FPS Boost to Redux: Light, Balanced and Maximum graphics optimisation.
+- Particle/shadow/texture adjustments are applied gradually, do not change player character cosmetics and are restored when disabled or unloaded. Exact FPS gains vary by device and scene.
+
 ## Client 1.3.43
 - Removed bullet tracer UI, hit rings, listeners, and obsolete tracer defaults.
 - Added Redux tab with Clean, Vibrant, Cinematic, Noir, Frost, Sunset, intensity, bloom, and sun rays. Effects are removed on unload.
@@ -25,7 +29,7 @@ Modular Roblox client UI and client-side features. Designed for controlled/priva
 - COMBAT: camera Aimbot with activation key, FOV, 0–100 smoothness, target part, sticky target and visibility check. No Team Check in Aimbot.
 - RAGE: Noclip and Fly controls.
 - VISUALS: player ESP for all players, with viewport-aligned boxes, names, available replicated carried-cash labels (20-second rescan and live value updates), distance, health bars and Chams.
-- REDUX: reversible client-side post-processing presets.
+- REDUX: reversible client-side post-processing presets and FPS Boost with three modes.
 - WORLD: live camera FOV control. Original camera FOV is restored when disabled or unloaded.
 - CONFIG: named JSON profiles with Save, Load and Delete actions; last-used settings are automatically saved and restored at startup.
 - Money HUD scans for your balance on enable and then every 20 seconds; manual rescan remains available.
@@ -47,6 +51,7 @@ MELOW1N/
     │   ├── Aimbot.lua
     │   ├── CameraFOV.lua
     │   ├── Rage.lua
+    │   ├── FPSBoost.lua
     │   ├── MoneyHUD.lua
     │   ├── PlayerESP.lua
     │   └── Redux.lua
