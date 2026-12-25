@@ -17,7 +17,7 @@ if not player then error("MELON X: LocalPlayer unavailable") end
 if type(loadstring) ~= "function" then error("MELON X: loadstring unavailable") end
 
 local BASE = "https://raw.githubusercontent.com/myda4ek/MELOW1N/main/FAST-ROB"
-local REVISION = "1.3.42"
+local REVISION = "1.3.43"
 local env = _G
 if type(getgenv) == "function" then
     local ok, value = pcall(getgenv)
@@ -247,7 +247,7 @@ end
 
 local intro = createIntro()
 local loadedModules = 0
-local TOTAL_MODULES = 16
+local TOTAL_MODULES = 18
 
 local function loadModule(path)
     local ok, source = pcall(function()
@@ -305,6 +305,7 @@ local pages = {
     "Pages/Combat.lua",
     "Pages/Rage.lua",
     "Pages/Visuals.lua",
+    "Pages/Redux.lua",
     "Pages/World.lua",
     "Pages/Config.lua",
     "Pages/Settings.lua",
@@ -326,6 +327,7 @@ local features = {
     "Features/Aimbot.lua",
     "Features/CameraFOV.lua",
     "Features/PlayerESP.lua",
+    "Features/Redux.lua",
     "Features/MoneyHUD.lua",
 }
 for _, path in ipairs(features) do
