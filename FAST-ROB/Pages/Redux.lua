@@ -27,4 +27,19 @@ return function(api, ui)
         ui:Notify("Redux appearance reset", api.Theme.Accent)
     end)
     effects:Finish()
+
+    local boost = ui:CreateSection("REDUX", 1, "FPS BOOST", "REVERSIBLE GRAPHICS OPTIMIZATION")
+    local function optimise()
+        if api.ApplyFPSBoost then api.ApplyFPSBoost() end
+    end
+    boost:AddToggle("Enable FPS Boost", "FPSBoost", false, optimise)
+    boost:AddDropdown("Boost mode", "FPSBoostPreset",
+        {"Light", "Balanced", "Maximum"}, "Balanced", optimise)
+    boost:AddButton("Restore game graphics", "RESTORE", function()
+        api.Config.FPSBoost = false
+        optimise()
+        ui:RefreshControls()
+        ui:Notify("Original graphics restored", api.Theme.Accent)
+    end)
+    boost:Finish()
 end
