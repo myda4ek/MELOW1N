@@ -254,7 +254,7 @@ function Window.new(api, Components)
     })
     local empty = U.Label(content,{Text="No matching settings",Visible=false,
         Size=UDim2.new(1,0,0,64),TextXAlignment=Enum.TextXAlignment.Center,TextColor3=Theme.Muted})
-    local names = { "HOME", "COMBAT", "RAGE", "VISUALS", "WORLD", "CONFIG", "SETTINGS" }
+    local names = { "HOME", "COMBAT", "RAGE", "VISUALS", "REDUX", "WORLD", "CONFIG", "SETTINGS" }
     local searchOverlay = U.New("Frame", content, {
         Size = UDim2.fromScale(1, 1), BackgroundColor3 = Theme.Background,
         BackgroundTransparency = 0.02, BorderSizePixel = 0,
@@ -337,6 +337,9 @@ function Window.new(api, Components)
         elseif name == "VISUALS" then
             path({1,10,4,6,7,4.5,10,4,13,4.5,16,6,19,10,16,14,13,15.5,10,16,7,15.5,4,14,1,10})
             ring(10,10,2.8)
+        elseif name == "REDUX" then
+            path({2,13,10,2,18,13,10,18,2,13})
+            path({5,12,10,7,15,12})
         elseif name == "WORLD" then
             ring(10,10,8)
             path({2,10,18,10})
